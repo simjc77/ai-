@@ -3,11 +3,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-/* Layout: a school building on one screen. Chalkboard header with the student ID, then tabbed "rooms" (교실, 게시판, 수강신청, 동아리, 매점). */
+/* Layout: full-screen 3D campus. Intro chalkboard → "등교하기" walks you through the gate. HUD student ID top-left, place list top-right, d-pad bottom. Buildings open a room panel. */
 :root {
-  --board: #1f3a32;      /* chalkboard green */
+  --board: #1f3a32;
   --board-ink: #eef3ea;
-  --chalk: #f2c94c;      /* yellow chalk accent */
+  --chalk: #f2c94c;
   --bg: #f5f6f1;
   --paper: #ffffff;
   --ink: #1d2420;
@@ -15,49 +15,70 @@
   --line: #d9ded6;
   --stamp: #c0392b;
   --good: #2e7d4f;
+  --glass: rgba(20, 34, 28, .78);
   --font-display: "Black Han Sans", "Noto Sans KR", system-ui, sans-serif;
   --font-body: "Noto Sans KR", system-ui, -apple-system, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --board: #16291f; --board-ink: #e6ede3; --chalk: #f2c94c;
-    --bg: #101512; --paper: #18201b; --ink: #e8ece6; --muted: #9aa89f; --line: #2c3830;
-    --stamp: #ef6f61; --good: #5cc28a; color-scheme: dark;
+    --board: #16291f; --board-ink: #e6ede3; --bg: #101512; --paper: #18201b; --ink: #e8ece6;
+    --muted: #9aa89f; --line: #2c3830; --stamp: #ef6f61; --good: #5cc28a; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --board: #16291f; --board-ink: #e6ede3; --chalk: #f2c94c;
-  --bg: #101512; --paper: #18201b; --ink: #e8ece6; --muted: #9aa89f; --line: #2c3830;
-  --stamp: #ef6f61; --good: #5cc28a; color-scheme: dark;
+  --board: #16291f; --board-ink: #e6ede3; --bg: #101512; --paper: #18201b; --ink: #e8ece6;
+  --muted: #9aa89f; --line: #2c3830; --stamp: #ef6f61; --good: #5cc28a; color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
-.wrap { max-width: 960px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
-.board { background: var(--board); color: var(--board-ink); }
-.board .wrap { padding-block: 20px 18px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
-.school-name { font-family: var(--font-display); font-size: 30px; letter-spacing: .02em; margin: 0; }
-.school-name span { color: var(--chalk); }
-.tagline { margin: 2px 0 0; opacity: .8; font-size: 13px; }
-.idcard { background: rgba(255,255,255,.08); border: 1px dashed rgba(255,255,255,.35); border-radius: 10px; padding: 10px 14px; min-width: 0; display: grid; gap: 2px; font-size: 13px; }
-.idcard b { font-size: 15px; }
-.idcard .row { display: flex; gap: 12px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
-.chip { display: inline-block; font-size: 11.5px; letter-spacing: .03em; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }
-nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--board); }
-nav.tabs .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 0; }
-nav.tabs a { flex: none; padding: 12px 14px; color: var(--muted); text-decoration: none; font-weight: 500; border-bottom: 3px solid transparent; }
-nav.tabs a[aria-current="page"] { color: var(--ink); border-color: var(--chalk); }
-nav.tabs a:focus-visible, button:focus-visible { outline: 2px solid var(--chalk); outline-offset: 2px; }
-section.room { display: grid; gap: 16px; padding-top: 20px; }
-h2 { font-family: var(--font-display); font-weight: 400; font-size: 22px; margin: 0; text-wrap: balance; }
-h3 { margin: 0 0 6px; font-size: 16px; }
-.lead { color: var(--muted); margin: 0; max-width: 65ch; }
-.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
-.muted { color: var(--muted); font-size: 13px; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: var(--board); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; overflow: hidden; }
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 8px 14px; }
 button.primary { background: var(--board); color: var(--board-ink); border-color: var(--board); font-weight: 700; }
 button:disabled { opacity: .5; cursor: not-allowed; }
+button:focus-visible { outline: 2px solid var(--chalk); outline-offset: 2px; }
+
+/* intro */
+#intro { position: fixed; inset: 0; z-index: 30; background: var(--board); color: var(--board-ink); display: grid; place-items: center; text-align: center; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px; }
+#intro .inner { display: grid; gap: 14px; justify-items: center; max-width: 520px; }
+#intro h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(44px, 12vw, 84px); margin: 0; line-height: 1; letter-spacing: .02em; }
+#intro h1 span { color: var(--chalk); }
+#intro p { margin: 0; opacity: .85; text-wrap: balance; }
+#intro .go { font-size: 20px; padding: 14px 40px; background: var(--chalk); color: #1d2420; border: 0; font-weight: 700; border-radius: 999px; }
+#intro .small { font-size: 12.5px; opacity: .7; }
+#intro .chalkline { width: 120px; height: 3px; background: var(--chalk); opacity: .6; border-radius: 2px; }
+
+/* HUD */
+.hud { position: fixed; z-index: 10; color: #eef3ea; font-size: 13px; }
+#idcard { top: calc(12px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); background: var(--glass); border: 1px dashed rgba(255,255,255,.35); border-radius: 10px; padding: 8px 12px; display: grid; gap: 1px; font-variant-numeric: tabular-nums; }
+#idcard b.name { font-family: var(--font-display); font-weight: 400; font-size: 16px; color: var(--chalk); }
+#places { top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); display: grid; gap: 6px; justify-items: end; }
+#places button { background: var(--glass); color: #eef3ea; border: 1px solid rgba(255,255,255,.25); padding: 5px 10px; font-size: 13px; }
+#prompt { left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+#prompt button { white-space: nowrap; background: var(--chalk); color: #1d2420; border: 0; font-weight: 700; font-size: 16px; padding: 10px 20px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+#pad { left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(2, 48px); gap: 6px; }
+#pad button { background: var(--glass); color: #eef3ea; border: 1px solid rgba(255,255,255,.25); padding: 0; font-size: 18px; touch-action: none; user-select: none; -webkit-user-select: none; }
+#pad .up { grid-column: 2; }
+#pad .left { grid-column: 1; grid-row: 2; }
+#pad .down { grid-column: 2; grid-row: 2; }
+#pad .right { grid-column: 3; grid-row: 2; }
+#help { right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--glass); border-radius: 8px; padding: 6px 10px; max-width: 220px; font-size: 12px; opacity: .9; }
+
+/* room panel */
+#panel { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(0,0,0,.45); padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); padding-block: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)); }
+#panel .sheet { background: var(--bg); color: var(--ink); width: min(980px, 100%); max-height: 100%; overflow: auto; border-radius: 14px; }
+#panel .sheet-head { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--board); color: var(--board-ink); padding: 12px 16px; }
+#panel .sheet-head b { font-family: var(--font-display); font-weight: 400; font-size: 20px; }
+#panel .sheet-body { padding: 16px; }
+section.room { display: grid; gap: 16px; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 22px; margin: 0; text-wrap: balance; }
+h3 { margin: 0 0 6px; font-size: 16px; }
+.lead { color: var(--muted); margin: 0; max-width: 65ch; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.muted { color: var(--muted); font-size: 13px; }
 .stamps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0; }
 .stamp { aspect-ratio: 1; max-width: 100%; border: 1.5px dashed var(--line); border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: var(--muted); }
 .stamp.on { border: 2px solid var(--stamp); color: var(--stamp); font-weight: 700; transform: rotate(-8deg); }
@@ -65,9 +86,9 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .quiz-opts button { text-align: left; }
 .quiz-opts button.right { border-color: var(--good); color: var(--good); font-weight: 700; }
 .quiz-opts button.wrong { border-color: var(--stamp); color: var(--stamp); }
-.post { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 12px; }
-.post:first-of-type { border-top: 0; padding-top: 0; }
-.example { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 6px; vertical-align: middle; }
+.post { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.post:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.example { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 6px; vertical-align: middle; font-weight: 400; }
 .promo { border: 2px solid var(--chalk); border-radius: 10px; padding: 12px 16px; background: color-mix(in srgb, var(--chalk) 12%, var(--paper)); display: grid; gap: 2px; }
 .promo .where { font-size: 11.5px; letter-spacing: .04em; color: var(--muted); }
 .gate { border-left: 4px solid var(--chalk); background: var(--paper); padding: 12px 16px; border-radius: 0 10px 10px 0; }
@@ -85,129 +106,132 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 640px; background:
 .free { color: var(--good); }
 .layout-tt { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) 220px; }
 .side { display: grid; gap: 14px; align-content: start; }
-.club ul, .shop ul { margin: 6px 0 10px; padding-left: 18px; }
+.club ul { margin: 6px 0 10px; padding-left: 18px; }
 .shop-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding: 10px 0; }
-.shop-item:first-of-type { border-top: 0; }
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 14px; max-width: calc(100% - 32px); z-index: 20; }
+.shop-item:first-child { border-top: 0; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 14px; max-width: calc(100% - 32px); z-index: 40; }
+.fallback { position: fixed; inset: 0; display: grid; place-items: center; color: var(--board-ink); text-align: center; padding: 24px; }
 @media (max-width: 720px) {
-  .board .wrap { grid-template-columns: 1fr; }
   .layout-tt { grid-template-columns: 1fr; }
+  #help { display: none; }
+}
+@media (max-width: 600px) {
+  #places { top: calc(96px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); display: flex; overflow-x: auto; justify-items: initial; }
+  #places button { flex: none; }
 }
 @media (prefers-reduced-motion: reduce) { .stamp.on { transform: none; } }
 </style>
 
-<header class="board">
-  <div class="wrap">
-    <div>
-      <h1 class="school-name">AI <span>학교</span></h1>
-      <p class="tagline">놀러 와서 배우고, 동아리에서 함께 크는 온라인 학교 · 시제품</p>
-    </div>
-    <div class="idcard" aria-label="학생증">
-      <b>학생증 · <span id="grade">1학년</span></b>
-      <div class="row"><span>포인트 <b id="points">0</b>P</span><span>오늘 등교 <b id="minutes">0분</b></span></div>
-      <div class="row"><span>이번 주 출석 <b id="stampCount">0</b>/7</span></div>
-    </div>
+<div id="stage" aria-label="3D 학교 캠퍼스"></div>
+
+<div id="intro">
+  <div class="inner">
+    <div class="chalkline"></div>
+    <h1>AI <span>학교</span></h1>
+    <p>놀러 와서 배우고, 동아리에서 함께 크는 온라인 학교.<br>정문으로 들어가서 본관, 게시판, 동아리방, 매점을 둘러보세요.</p>
+    <button class="go" id="enter">등교하기</button>
+    <p class="small" id="introNote">등교하면 오늘의 출석 도장이 찍혀요 · 시제품</p>
   </div>
-</header>
+</div>
 
-<nav class="tabs" aria-label="학교 안 장소">
-  <div class="wrap">
-    <a href="#classroom">교실</a>
-    <a href="#board">교내 게시판</a>
-    <a href="#timetable">시간표·수강신청</a>
-    <a href="#clubs">동아리</a>
-    <a href="#store">매점</a>
-  </div>
-</nav>
+<div class="hud" id="idcard" hidden>
+  <b class="name">학생증 · <span id="grade">1학년</span></b>
+  <span>포인트 <b id="points">0</b>P · 오늘 등교 <b id="minutes">0분</b></span>
+  <span>이번 주 출석 <b id="stampCount">0</b>/7</span>
+</div>
+<div class="hud" id="places" hidden>
+  <button data-go="classroom">본관 교실</button>
+  <button data-go="timetable">시간표·수강신청</button>
+  <button data-go="board">교내 게시판</button>
+  <button data-go="clubs">동아리방</button>
+  <button data-go="store">매점</button>
+</div>
+<div class="hud" id="prompt" hidden><button id="promptBtn">들어가기</button></div>
+<div class="hud" id="pad" hidden aria-label="이동 버튼">
+  <button class="up" data-k="up" aria-label="앞으로">▲</button>
+  <button class="left" data-k="left" aria-label="왼쪽">◀</button>
+  <button class="down" data-k="down" aria-label="뒤로">▼</button>
+  <button class="right" data-k="right" aria-label="오른쪽">▶</button>
+</div>
+<div class="hud" id="help" hidden>방향키·WASD로 걷기, 건물 앞에서 Enter 또는 건물을 눌러서 들어가기</div>
 
-<main class="wrap">
-  <!-- 교실: 0단계 재미 요소 -->
-  <section class="room" id="room-classroom">
-    <h2>오늘도 등교했나요?</h2>
-    <p class="lead">출석 도장을 찍고, 쉬는 시간 퀴즈를 풀고, 오늘의 급식(AI 팁)을 받아 가세요. 포인트는 매점에서 강의 할인권으로 바꿀 수 있어요.</p>
-    <div class="grid">
-      <div class="panel">
-        <h3>출석 도장</h3>
-        <p class="muted">하루 한 번 등교하면 도장 하나. 7개를 모으면 주간 개근상 +30P.</p>
-        <div class="stamps" id="stamps"></div>
-        <button class="primary" id="checkin">등교하기</button>
-      </div>
-      <div class="panel">
-        <h3>쉬는 시간 퀴즈</h3>
-        <p class="muted">하루 한 문제. 맞히면 +10P.</p>
-        <p id="quizQ"></p>
-        <div class="quiz-opts" id="quizOpts"></div>
-      </div>
-      <div class="panel">
-        <h3>오늘의 급식 <span class="muted">AI 팁 한 접시</span></h3>
-        <p id="lunch"></p>
-        <p class="muted">매일 바뀌어요.</p>
-      </div>
-    </div>
-    <div class="panel">
-      <h3>등교 시간은 이렇게 세요</h3>
-      <p class="muted">이 화면을 실제로 보고 있을 때만 시간이 올라가고, 다른 탭으로 가면 멈춰요. 게시판 읽기 시간도 포함되며 하루 최대 30분까지만 인정해요.</p>
-    </div>
-  </section>
+<div id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+  <div class="sheet">
+    <div class="sheet-head"><b id="panelTitle">교실</b><button id="closePanel">학교로 돌아가기</button></div>
+    <div class="sheet-body">
+      <section class="room" id="room-classroom" hidden>
+        <h2>오늘도 등교했나요?</h2>
+        <p class="lead">출석 도장을 확인하고, 쉬는 시간 퀴즈를 풀고, 오늘의 급식(AI 팁)을 받아 가세요. 포인트는 매점에서 강의 할인권으로 바꿀 수 있어요.</p>
+        <div class="grid">
+          <div class="panel">
+            <h3>출석 도장</h3>
+            <p class="muted">하루 한 번 등교하면 도장 하나(+5P). 7개를 모으면 주간 개근상 +30P.</p>
+            <div class="stamps" id="stamps"></div>
+          </div>
+          <div class="panel">
+            <h3>쉬는 시간 퀴즈</h3>
+            <p class="muted">하루 한 문제. 맞히면 +10P.</p>
+            <p id="quizQ"></p>
+            <div class="quiz-opts" id="quizOpts"></div>
+          </div>
+          <div class="panel">
+            <h3>오늘의 급식 <span class="muted">AI 팁 한 접시</span></h3>
+            <p id="lunch"></p>
+          </div>
+        </div>
+        <p class="muted">등교 시간은 학교 화면을 실제로 보고 있을 때만 올라가고, 하루 최대 30분까지만 인정해요.</p>
+      </section>
 
-  <!-- 교내 게시판: 인스타 이벤트 -->
-  <section class="room" id="room-board" hidden>
-    <h2>교내 게시판</h2>
-    <p class="lead">운영자 인스타그램의 댓글 이벤트와 리워드 소식이 여기에 올라와요. 글을 읽는 동안에도 등교 시간으로 인정돼요.</p>
-    <div class="promo">
-      <span class="where">정문 게시판 · 홍보 자리 (가장 잘 보이는 자리)</span>
-      <b>[홍보 예시] 왕초보 ChatGPT 업무 자동화 무료 특강, 이번 주 목요일 밤 9시</b>
-      <span class="muted">강사가 홍보비를 내고 올린 자리예요. 모든 홍보 글은 AI 자동 검사를 통과해야 걸립니다.</span>
-    </div>
-    <div class="panel" id="posts"></div>
-  </section>
-
-  <!-- 시간표·수강신청 -->
-  <section class="room" id="room-timetable" hidden>
-    <h2>이번 주 시간표</h2>
-    <div class="gate">
-      <b>수강신청은 아직 열리지 않았어요.</b>
-      <span class="muted"> 지금은 관심 강의를 담아두면 수강신청이 열릴 때 알려드려요. 모든 강의는 온라인이고, 내용은 강사가 정해요.</span>
-    </div>
-    <div class="layout-tt">
-      <div class="tt-scroll"><table class="tt" id="tt"></table></div>
-      <aside class="side">
+      <section class="room" id="room-board" hidden>
+        <h2>교내 게시판</h2>
+        <p class="lead">운영자 인스타그램의 댓글 이벤트와 리워드 소식이 여기에 올라와요. 글을 읽는 동안에도 등교 시간으로 인정돼요.</p>
         <div class="promo">
-          <span class="where">수강신청 옆 게시판 · 홍보 자리</span>
-          <b>[홍보 예시] 미드저니로 만드는 인스타 콘텐츠</b>
-          <span class="muted">무료 1회 + 유료 4주 과정</span>
+          <span class="where">정문 게시판 · 홍보 자리 (가장 잘 보이는 자리)</span>
+          <b>[홍보 예시] 왕초보 ChatGPT 업무 자동화 무료 특강, 이번 주 목요일 밤 9시</b>
+          <span class="muted">강사가 홍보비를 내고 올린 자리예요. 모든 홍보 글은 AI 자동 검사를 통과해야 걸립니다.</span>
         </div>
-        <div class="panel">
-          <h3>담은 강의</h3>
-          <div id="wish" class="muted">아직 없어요.</div>
+        <div class="panel" id="posts"></div>
+      </section>
+
+      <section class="room" id="room-timetable" hidden>
+        <h2>이번 주 시간표</h2>
+        <div class="gate">
+          <b>수강신청은 아직 열리지 않았어요.</b>
+          <span class="muted"> 지금은 관심 강의를 담아두면 수강신청이 열릴 때 알려드려요. 모든 강의는 온라인이고, 내용은 강사가 정해요.</span>
         </div>
-        <div class="panel">
-          <h3>점선 칸은?</h3>
-          <p class="muted">신규 강사 전용 자리예요. 본인인증을 한 강사가 평생 한 번만 쓸 수 있어요.</p>
+        <div class="layout-tt">
+          <div class="tt-scroll"><table class="tt" id="tt"></table></div>
+          <aside class="side">
+            <div class="promo">
+              <span class="where">수강신청 옆 게시판 · 홍보 자리</span>
+              <b>[홍보 예시] 미드저니로 만드는 인스타 콘텐츠</b>
+              <span class="muted">무료 1회 + 유료 4주 과정</span>
+            </div>
+            <div class="panel"><h3>담은 강의</h3><div id="wish" class="muted">아직 없어요.</div></div>
+            <div class="panel"><h3>점선 칸은?</h3><p class="muted">신규 강사 전용 자리예요. 본인인증을 한 강사가 평생 한 번만 쓸 수 있어요.</p></div>
+          </aside>
         </div>
-      </aside>
+      </section>
+
+      <section class="room" id="room-clubs" hidden>
+        <h2>동아리방</h2>
+        <p class="lead">같은 주제의 강의를 담은(수강한) 학생만 가입할 수 있어요. 혜택은 강사가 직접 올리고, 학교는 자동 규칙(현금·고액 상품권·술 금지, 1인 월 3만원 이하)만 검사해요.</p>
+        <div class="grid" id="clubs"></div>
+      </section>
+
+      <section class="room" id="room-store" hidden>
+        <h2>매점</h2>
+        <p class="lead">포인트를 할인권으로 바꿔요. 할인권은 강사가 홍보용으로 제공한 것이라 학교 돈이 들지 않아요. 포인트는 현금으로 바꿀 수 없어요.</p>
+        <div class="panel" id="shop"></div>
+      </section>
+      <p class="muted" style="margin-top:20px">시제품입니다. 강의, 강사, 게시글, 동아리는 모두 예시이며 실제 결제나 가입은 일어나지 않아요. 기록은 이 브라우저에만 저장돼요.</p>
     </div>
-  </section>
-
-  <!-- 동아리 -->
-  <section class="room" id="room-clubs" hidden>
-    <h2>동아리</h2>
-    <p class="lead">같은 주제의 강의를 담은(수강한) 학생만 가입할 수 있어요. 혜택은 강사가 직접 올리고, 학교는 자동 규칙(현금·고액 상품권·술 금지, 1인 월 3만원 이하)만 검사해요.</p>
-    <div class="grid" id="clubs"></div>
-  </section>
-
-  <!-- 매점 -->
-  <section class="room" id="room-store" hidden>
-    <h2>매점</h2>
-    <p class="lead">포인트를 할인권으로 바꿔요. 할인권은 강사가 홍보용으로 제공한 것이라 학교 돈이 들지 않아요. 포인트는 현금으로 바꿀 수 없어요.</p>
-    <div class="panel shop" id="shop"></div>
-  </section>
-
-  <p class="muted" style="margin-top:28px">시제품입니다. 강의, 강사, 게시글, 동아리는 모두 예시이며 실제 결제나 가입은 일어나지 않아요. 기록은 이 브라우저에만 저장돼요.</p>
-</main>
+  </div>
+</div>
 
 <div class="toast" id="toast" hidden role="status"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function () {
   const KEY = 'ai-school-proto-v1';
@@ -216,19 +240,19 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 640px; background:
   const st = Object.assign({ points: 0, stamps: [], quizDay: '', secondsByDay: {}, wish: [], clubs: [], coupons: [], reports: {} }, load());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
   const $ = (id) => document.getElementById(id);
-  const toast = (msg) => { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 2400); };
+  const toast = (msg) => { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 2600); };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  // ---- sample content (examples) ----
+  // ---------- sample content (examples) ----------
   const QUIZ = [
     { q: 'ChatGPT에 더 좋은 답을 받는 방법은?', o: ['짧게 한 단어로 묻기', '역할과 원하는 형식을 함께 알려주기', '영어로만 묻기'], a: 1 },
     { q: '이미지 생성 AI에 넣는 설명 문장을 뭐라고 부를까요?', o: ['프롬프트', '플러그인', '쿠키'], a: 0 },
     { q: 'AI 답변을 그대로 믿으면 안 되는 이유는?', o: ['항상 느려서', '틀린 내용을 그럴듯하게 말할 수 있어서', '무료라서'], a: 1 }
   ];
   const LUNCH = [
-    '오늘의 급식: 엑셀 수식이 막히면 "이 표에서 B열 합계를 구하는 수식 알려줘"라고 표째 붙여 넣어 보세요.',
-    '오늘의 급식: 긴 글은 "세 줄로 요약하고, 할 일만 따로 뽑아줘"라고 부탁하면 회의록이 5분 만에 끝나요.',
-    '오늘의 급식: 블로그 글감이 없을 땐 "내 직업으로 초보자가 궁금해할 질문 20개"를 물어보세요.'
+    '엑셀 수식이 막히면 "이 표에서 B열 합계를 구하는 수식 알려줘"라고 표째 붙여 넣어 보세요.',
+    '긴 글은 "세 줄로 요약하고, 할 일만 따로 뽑아줘"라고 부탁하면 회의록이 5분 만에 끝나요.',
+    '블로그 글감이 없을 땐 "내 직업으로 초보자가 궁금해할 질문 20개"를 물어보세요.'
   ];
   const POSTS = [
     { t: '[인스타 이벤트] 댓글로 "AI로 해보고 싶은 일"을 남겨주세요', b: '추첨 10명에게 커피 쿠폰. 참가비 없음. 당첨 발표는 이 게시판에서 해요.', d: '12월 3일' },
@@ -243,7 +267,7 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 640px; background:
     { id: 'l3', d: 1, s: 2, t: '미드저니 인스타 콘텐츠', who: '이OO 강사', topic: 'AI 디자인', price: 0, score: 88 },
     { id: 'l4', d: 2, s: 1, t: 'AI 영상 쇼츠 만들기', who: '최OO 강사', topic: 'AI 영상', price: 39000, score: 79 },
     { id: 'l5', d: 3, s: 2, t: '왕초보 프롬프트 특강', who: '정OO 강사', topic: 'AI 업무', price: 0, score: 90 },
-    { id: 'l6', d: 4, s: 1, t: '신규 강사 자리', who: '새 강사를 기다려요', topic: '', price: null, score: null, newbie: true },
+    { id: 'l6', d: 4, s: 1, t: '신규 강사 자리', who: '새 강사를 기다려요', newbie: true },
     { id: 'l7', d: 5, s: 0, t: 'AI로 엑셀 데이터 정리', who: '한OO 강사', topic: 'AI 업무', price: 25000, score: 86 },
     { id: 'l8', d: 6, s: 0, t: '그림 AI로 굿즈 디자인', who: '윤OO 강사', topic: 'AI 디자인', price: 35000, score: 81 }
   ];
@@ -257,33 +281,31 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 640px; background:
     { id: 's2', n: 'AI 영상 강의 1회 무료 체험권', cost: 120, from: '최OO 강사 제공' },
     { id: 's3', n: '프롬프트 모음 PDF', cost: 30, from: '정OO 강사 제공' }
   ];
+  const ROOM_NAMES = { classroom: '본관 교실', timetable: '시간표·수강신청', board: '교내 게시판', clubs: '동아리방', store: '매점' };
 
-  // ---- header / student ID ----
+  // ---------- student ID ----------
   const gradeOf = () => { const n = st.stamps.length; return n >= 60 ? '6학년' : n >= 40 ? '5학년' : n >= 25 ? '4학년' : n >= 14 ? '3학년' : n >= 7 ? '2학년' : '1학년'; };
   const weekStamps = () => { const now = new Date(); const day = (now.getDay() + 6) % 7; const mon = new Date(now); mon.setDate(now.getDate() - day); return DAYS.map((_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return d.toISOString().slice(0, 10); }); };
   function renderHeader() {
     $('points').textContent = st.points;
     $('grade').textContent = gradeOf();
     $('minutes').textContent = Math.floor((st.secondsByDay[today] || 0) / 60) + '분';
-    const w = weekStamps();
-    $('stampCount').textContent = w.filter((d) => st.stamps.includes(d)).length;
+    $('stampCount').textContent = weekStamps().filter((d) => st.stamps.includes(d)).length;
   }
+  function checkIn() {
+    if (st.stamps.includes(today)) return '오늘도 등교했어요. 반가워요!';
+    st.stamps.push(today); st.points += 5;
+    let msg = '등교 완료! 출석 도장 +5P';
+    if (weekStamps().every((d) => st.stamps.includes(d))) { st.points += 30; msg = '등교 완료! 주간 개근상 +30P'; }
+    save(); return msg;
+  }
+  if (st.stamps.includes(today)) $('introNote').textContent = '오늘 출석 도장은 이미 찍었어요 · 시제품';
 
-  // ---- classroom ----
+  // ---------- rooms ----------
   function renderStamps() {
     const w = weekStamps();
     $('stamps').innerHTML = w.map((d, i) => `<div class="stamp ${st.stamps.includes(d) ? 'on' : ''}" aria-label="${DAYS[i]}요일 ${st.stamps.includes(d) ? '출석' : '미출석'}">${st.stamps.includes(d) ? '출석' : DAYS[i]}</div>`).join('');
-    const done = st.stamps.includes(today);
-    $('checkin').disabled = done;
-    $('checkin').textContent = done ? '오늘 등교 완료' : '등교하기';
   }
-  $('checkin').addEventListener('click', () => {
-    if (st.stamps.includes(today)) return;
-    st.stamps.push(today); st.points += 5;
-    const full = weekStamps().every((d) => st.stamps.includes(d));
-    if (full) { st.points += 30; toast('개근상! +30P'); } else toast('등교 완료! 도장 +5P');
-    save(); renderStamps(); renderHeader();
-  });
   const dayIndex = Math.floor(Date.now() / 864e5);
   function renderQuiz() {
     const q = QUIZ[dayIndex % QUIZ.length];
@@ -298,11 +320,8 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 640px; background:
     }));
   }
   $('lunch').textContent = LUNCH[dayIndex % LUNCH.length];
-
-  // ---- board ----
   $('posts').innerHTML = POSTS.map((p, i) => `<article class="post"><b>${esc(p.t)}<span class="example">예시</span></b><span>${esc(p.b)}</span><span class="muted">${p.d} · <button data-report="p${i}" style="padding:2px 8px;font-size:12px">신고</button></span></article>`).join('');
 
-  // ---- timetable ----
   function renderTT() {
     let h = '<thead><tr><th scope="col">시간</th>' + DAYS.map((d) => `<th scope="col">${d}</th>`).join('') + '</tr></thead><tbody>';
     SLOTS.forEach((s, si) => {
@@ -319,57 +338,331 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 640px; background:
     const w = LECS.filter((l) => st.wish.includes(l.id));
     $('wish').innerHTML = w.length ? w.map((l) => `<div>${esc(l.t)}</div>`).join('') : '아직 없어요.';
   }
-  document.addEventListener('click', (e) => {
-    const w = e.target.closest('[data-wish]');
-    if (w) {
-      const id = w.dataset.wish;
-      st.wish = st.wish.includes(id) ? st.wish.filter((x) => x !== id) : st.wish.concat(id);
-      toast(st.wish.includes(id) ? '담았어요. 수강신청이 열리면 알려드릴게요.' : '담기를 취소했어요.');
-      save(); renderTT(); renderClubs();
-    }
-    const r = e.target.closest('[data-report]');
-    if (r) {
-      const id = r.dataset.report; st.reports[id] = (st.reports[id] || 0) + 1; save();
-      toast('신고가 접수됐어요. 신고가 3건 쌓이면 자동으로 숨겨지고 운영자가 확인해요.');
-      renderTT();
-    }
-  });
-
-  // ---- clubs ----
   function renderClubs() {
     const myTopics = new Set(LECS.filter((l) => st.wish.includes(l.id)).map((l) => l.topic));
     $('clubs').innerHTML = CLUBS.map((c) => {
       const can = myTopics.has(c.topic), joined = st.clubs.includes(c.id);
-      return `<div class="panel club"><h3>${esc(c.n)}<span class="example">예시</span></h3><span class="muted">${esc(c.host)} 운영 · 회원 ${c.members}명 · 주제 ${esc(c.topic)}</span><ul>${c.perks.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${joined ? '<button disabled>가입 완료</button>' : `<button class="primary" data-join="${c.id}" ${can ? '' : 'disabled'}>가입하기</button>`}${can || joined ? '' : `<p class="muted">"${esc(c.topic)}" 강의를 먼저 담아야(수강해야) 가입할 수 있어요.</p>`}</div>`;
+      return `<div class="panel club"><h3>${esc(c.n)}<span class="example">예시</span></h3><span class="muted">${esc(c.host)} 운영 · 회원 ${c.members}명 · 주제 ${esc(c.topic)}</span><ul>${c.perks.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${joined ? '<button disabled>가입 완료</button>' : `<button class="primary" data-join="${c.id}" ${can ? '' : 'disabled'}>가입하기</button>`}${can || joined ? '' : `<p class="muted">"${esc(c.topic)}" 강의를 먼저 담아야(수강해야) 가입할 수 있어요. 시간표에서 담을 수 있어요.</p>`}</div>`;
     }).join('');
-    $('clubs').querySelectorAll('[data-join]').forEach((b) => b.addEventListener('click', () => { st.clubs.push(b.dataset.join); save(); toast('동아리에 가입했어요!'); renderClubs(); }));
   }
-
-  // ---- store ----
   function renderShop() {
     $('shop').innerHTML = SHOP.map((s) => `<div class="shop-item"><div><b>${esc(s.n)}</b><span class="example">예시</span><div class="muted">${esc(s.from)}</div></div><button data-buy="${s.id}" ${st.points < s.cost ? 'disabled' : ''}>${s.cost}P 교환</button></div>`).join('') + (st.coupons.length ? `<p class="muted">내 할인권: ${st.coupons.map((id) => esc(SHOP.find((s) => s.id === id).n)).join(', ')}</p>` : '');
-    $('shop').querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', () => { const s = SHOP.find((x) => x.id === b.dataset.buy); if (st.points < s.cost) return; st.points -= s.cost; st.coupons.push(s.id); save(); toast(s.n + ' 교환 완료'); renderShop(); renderHeader(); }));
   }
+  document.addEventListener('click', (e) => {
+    const w = e.target.closest('[data-wish]');
+    if (w) { const id = w.dataset.wish; st.wish = st.wish.includes(id) ? st.wish.filter((x) => x !== id) : st.wish.concat(id); toast(st.wish.includes(id) ? '담았어요. 수강신청이 열리면 알려드릴게요.' : '담기를 취소했어요.'); save(); renderTT(); renderClubs(); }
+    const r = e.target.closest('[data-report]');
+    if (r) { const id = r.dataset.report; st.reports[id] = (st.reports[id] || 0) + 1; save(); toast('신고가 접수됐어요. 신고가 3건 쌓이면 자동으로 숨겨지고 운영자가 확인해요.'); renderTT(); }
+    const j = e.target.closest('[data-join]');
+    if (j) { st.clubs.push(j.dataset.join); save(); toast('동아리에 가입했어요!'); renderClubs(); }
+    const b = e.target.closest('[data-buy]');
+    if (b) { const s = SHOP.find((x) => x.id === b.dataset.buy); if (st.points >= s.cost) { st.points -= s.cost; st.coupons.push(s.id); save(); toast(s.n + ' 교환 완료'); renderShop(); renderHeader(); } }
+    const g = e.target.closest('[data-go]');
+    if (g) openRoom(g.dataset.go);
+  });
 
-  // ---- attendance time: counts only while visible, 30 min/day cap ----
+  let panelOpen = false;
+  function openRoom(r) {
+    Object.keys(ROOM_NAMES).forEach((x) => { $('room-' + x).hidden = x !== r; });
+    $('panelTitle').textContent = ROOM_NAMES[r];
+    if (r === 'classroom') { renderStamps(); renderQuiz(); }
+    if (r === 'timetable') renderTT();
+    if (r === 'clubs') renderClubs();
+    if (r === 'store') renderShop();
+    $('panel').hidden = false; panelOpen = true;
+    $('closePanel').focus();
+  }
+  function closeRoom() { $('panel').hidden = true; panelOpen = false; }
+  $('closePanel').addEventListener('click', closeRoom);
+  $('panel').addEventListener('click', (e) => { if (e.target === $('panel')) closeRoom(); });
+
+  // attendance time: only while visible and inside the school, 30 min/day cap
+  let inSchool = false;
   setInterval(() => {
-    if (document.visibilityState !== 'visible') return;
+    if (!inSchool || document.visibilityState !== 'visible') return;
     const cur = st.secondsByDay[today] || 0;
     if (cur >= 1800) return;
     st.secondsByDay[today] = cur + 5;
     if ((cur + 5) % 60 === 0) { save(); renderHeader(); }
   }, 5000);
 
-  // ---- routing ----
-  const ROOMS = ['classroom', 'board', 'timetable', 'clubs', 'store'];
-  function route() {
-    const r = ROOMS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'classroom';
-    ROOMS.forEach((x) => { $('room-' + x).hidden = x !== r; });
-    document.querySelectorAll('nav.tabs a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + r ? 'page' : 'false'));
-    if (r === 'store') renderShop();
-  }
-  window.addEventListener('hashchange', route);
+  // ---------- 3D campus ----------
+  const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } })();
 
-  renderHeader(); renderStamps(); renderQuiz(); renderTT(); renderClubs(); renderShop(); route();
+  function signTexture(lines, opt) {
+    const o = Object.assign({ w: 512, h: 256, bg: '#1f3a32', fg: '#eef3ea', accent: '#f2c94c', border: true }, opt);
+    const c = document.createElement('canvas'); c.width = o.w; c.height = o.h;
+    const g = c.getContext('2d');
+    g.fillStyle = o.bg; g.fillRect(0, 0, o.w, o.h);
+    if (o.border) { g.strokeStyle = o.accent; g.lineWidth = 10; g.strokeRect(5, 5, o.w - 10, o.h - 10); }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const step = o.h / (lines.length + 1);
+    lines.forEach((ln, i) => {
+      g.fillStyle = ln.c || o.fg;
+      g.font = `${ln.bold ? '' : '500 '}${ln.s || 40}px ${ln.bold ? '"Black Han Sans", "Noto Sans KR", sans-serif' : '"Noto Sans KR", sans-serif'}`;
+      g.fillText(ln.t, o.w / 2, step * (i + 1));
+    });
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+  }
+
+  let scene, camera, renderer, player, clock, ray, pointer;
+  const hotspots = []; // {key, pos: Vector3, meshes:[]}
+  const colliders = []; // {minX,maxX,minZ,maxZ}
+  const npcs = [];
+  const keys = { up: false, down: false, left: false, right: false };
+  let entering = null, near = null;
+
+  function mat(color, extra) { return new THREE.MeshLambertMaterial(Object.assign({ color }, extra)); }
+  function box(w, h, d, color, x, y, z, solid) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; scene.add(m);
+    if (solid) colliders.push({ minX: x - w / 2 - .5, maxX: x + w / 2 + .5, minZ: z - d / 2 - .5, maxZ: z + d / 2 + .5 });
+    return m;
+  }
+  function plane(w, h, tex, x, y, z, ry) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
+    m.position.set(x, y, z); m.rotation.y = ry || 0; scene.add(m); return m;
+  }
+  function addHotspot(key, x, z, meshes) { hotspots.push({ key, pos: new THREE.Vector3(x, 0, z), meshes }); meshes.forEach((m) => { m.userData.hot = key; }); }
+
+  function building(opt) {
+    const { x, z, w, h, d, wall, roof, title, key, sub } = opt;
+    const body = box(w, h, d, wall, x, h / 2, z, true);
+    const r = box(w + .6, .6, d + .6, roof, x, h + .3, z, false);
+    // windows on the front face
+    const cols = Math.max(2, Math.floor(w / 3)), rows = Math.max(1, Math.floor((h - 2) / 3));
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+      const wx = x - w / 2 + (i + .5) * (w / cols);
+      if (Math.abs(wx - x) < 1.4 && j === 0) continue; // door space
+      box(1.4, 1.2, .1, 0x2b4a63, wx, 2.2 + j * 3, z + d / 2 + .06, false);
+    }
+    const door = box(2.2, 2.8, .12, 0x6b4a2f, x, 1.4, z + d / 2 + .07, false);
+    const sign = plane(Math.min(w - 1, 7), 1.6, signTexture([{ t: title, s: 72, bold: true, c: '#f2c94c' }, ...(sub ? [{ t: sub, s: 30 }] : [])], { w: 640, h: 160 }), x, h - .9, z + d / 2 + .08);
+    addHotspot(key, x, z + d / 2 + 2.2, [body, door, sign]);
+  }
+  function standBoard(opt) {
+    const { x, z, key, lines, w = 5, h = 2.8, ry = 0, color } = opt;
+    box(.2, 2, .2, 0x5a4636, x - w / 2 + .3, 1, z, false);
+    box(.2, 2, .2, 0x5a4636, x + w / 2 - .3, 1, z, false);
+    const back = box(w + .3, h + .3, .15, 0x5a4636, x, 2 + h / 2, z - .1, false);
+    const face = plane(w, h, signTexture(lines, { w: 640, h: Math.round(640 * h / w), bg: color || '#1f3a32' }), x, 2 + h / 2, z, ry);
+    colliders.push({ minX: x - w / 2 - .3, maxX: x + w / 2 + .3, minZ: z - .6, maxZ: z + .4 });
+    if (key) addHotspot(key, x, z + 2, [back, face]);
+  }
+  function tree(x, z, s) {
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(.18 * s, .25 * s, 1.6 * s, 6), mat(0x6b4a2f));
+    t.position.set(x, .8 * s, z); t.castShadow = true; scene.add(t);
+    const c = new THREE.Mesh(new THREE.ConeGeometry(1.2 * s, 2.6 * s, 7), mat(0x3f7d4e));
+    c.position.set(x, 2.6 * s, z); c.castShadow = true; scene.add(c);
+    colliders.push({ minX: x - .6, maxX: x + .6, minZ: z - .6, maxZ: z + .6 });
+  }
+  function person(color, hair) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(.35, .42, 1.1, 10), mat(color)); body.position.y = .95; body.castShadow = true; g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.32, 14, 12), mat(0xf1c9a5)); head.position.y = 1.75; head.castShadow = true; g.add(head);
+    const h = new THREE.Mesh(new THREE.SphereGeometry(.34, 14, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(hair)); h.position.y = 1.8; g.add(h);
+    const bag = new THREE.Mesh(new THREE.BoxGeometry(.5, .55, .22), mat(0xf2c94c)); bag.position.set(0, 1.05, -.42); g.add(bag);
+    const legL = new THREE.Mesh(new THREE.BoxGeometry(.16, .45, .16), mat(0x2b2b33)); legL.position.set(-.15, .22, 0); g.add(legL);
+    const legR = legL.clone(); legR.position.x = .15; g.add(legR);
+    g.userData.legs = [legL, legR];
+    scene.add(g); return g;
+  }
+
+  function buildCampus() {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xa9d4ee);
+    scene.fog = new THREE.Fog(0xa9d4ee, 45, 95);
+    camera = new THREE.PerspectiveCamera(55, 1, .1, 200);
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    $('stage').appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x6d8f5a, .75));
+    const sun = new THREE.DirectionalLight(0xfff3d6, .85);
+    sun.position.set(18, 30, 14); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 90 });
+    scene.add(sun);
+
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), mat(0x8cc271));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+    // schoolyard and path
+    const yard = new THREE.Mesh(new THREE.PlaneGeometry(48, 26), mat(0xd9c7a3)); yard.rotation.x = -Math.PI / 2; yard.position.set(0, .01, 0); yard.receiveShadow = true; scene.add(yard);
+    const path = new THREE.Mesh(new THREE.PlaneGeometry(5, 22), mat(0xcfcfc6)); path.rotation.x = -Math.PI / 2; path.position.set(0, .02, 22); path.receiveShadow = true; scene.add(path);
+    // track lines in the yard
+    for (let i = 0; i < 4; i++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(30, .12), new THREE.MeshBasicMaterial({ color: 0xffffff })); l.rotation.x = -Math.PI / 2; l.position.set(0, .03, 4 + i * 1.6); scene.add(l); }
+
+    // fence + gate
+    for (let x = -24; x <= 24; x += 2) { if (Math.abs(x) < 4) continue; box(.15, 1.2, .15, 0xeeeeee, x, .6, 13, false); }
+    box(20, .1, .1, 0xeeeeee, -14, 1, 13, false); box(20, .1, .1, 0xeeeeee, 14, 1, 13, false);
+    colliders.push({ minX: -25, maxX: -3.2, minZ: 12.6, maxZ: 13.4 }, { minX: 3.2, maxX: 25, minZ: 12.6, maxZ: 13.4 });
+    box(1, 4.6, 1, 0x8e8e88, -3.6, 2.3, 13, true); box(1, 4.6, 1, 0x8e8e88, 3.6, 2.3, 13, true);
+    plane(7.2, 1.4, signTexture([{ t: 'AI 학교', s: 96, bold: true, c: '#f2c94c' }], { w: 720, h: 140 }), 0, 4.2, 13.55);
+    box(7.6, 1.6, .3, 0x1f3a32, 0, 4.2, 13.35, false);
+
+    // 정문 홍보 게시판 (premium promo spot)
+    standBoard({ x: -8, z: 16, key: 'board', w: 5.5, h: 3, color: '#3a2f12', lines: [
+      { t: '정문 홍보 게시판', s: 56, bold: true, c: '#f2c94c' },
+      { t: '왕초보 ChatGPT 업무 자동화', s: 40 },
+      { t: '무료 특강 · 목요일 밤 9시', s: 36 },
+      { t: '홍보 예시', s: 26, c: '#c9b98a' }] });
+
+    // main building and others
+    building({ x: 0, z: -14, w: 30, h: 10, d: 9, wall: 0xf1e6cf, roof: 0x7a4b3a, title: '본관', sub: '교실 · 출석 · 퀴즈 · 급식', key: 'classroom' });
+    // clock
+    const clockFace = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32), new THREE.MeshBasicMaterial({ map: signTexture([{ t: '12', s: 60, bold: true, c: '#1d2420' }], { w: 256, h: 256, bg: '#ffffff', border: false }) }));
+    clockFace.position.set(0, 11.6, -9.4); scene.add(clockFace);
+    box(3, 3, 1, 0xf1e6cf, 0, 11.6, -10, false);
+    building({ x: -17, z: 2, w: 9, h: 5, d: 7, wall: 0xcfe0f0, roof: 0x3d5a80, title: '동아리방', key: 'clubs' });
+    building({ x: 17, z: 2, w: 8, h: 4.5, d: 6, wall: 0xf6d6c9, roof: 0xb3473a, title: '매점', key: 'store' });
+
+    standBoard({ x: 6, z: -4, key: 'timetable', w: 5, h: 3, lines: [
+      { t: '이번 주 시간표', s: 60, bold: true, c: '#f2c94c' },
+      { t: '수강신청 · 관심 강의 담기', s: 38 },
+      { t: '온라인 강의', s: 32, c: '#c9d8c9' }] });
+    standBoard({ x: 11.5, z: -4, w: 3.4, h: 2.4, color: '#3a2f12', lines: [
+      { t: '홍보 자리', s: 50, bold: true, c: '#f2c94c' },
+      { t: '수강신청 옆', s: 36 },
+      { t: '홍보 예시', s: 28, c: '#c9b98a' }] });
+    standBoard({ x: -6, z: -4, key: 'board', w: 5, h: 3, lines: [
+      { t: '교내 게시판', s: 60, bold: true, c: '#f2c94c' },
+      { t: '인스타 이벤트 · 리워드', s: 38 },
+      { t: '읽는 시간도 등교 시간', s: 32, c: '#c9d8c9' }] });
+
+    // trees
+    [[-22, 10, 1.1], [-20, -6, 1.2], [-24, -18, 1.3], [22, 10, 1.1], [21, -7, 1.2], [24, -18, 1.3], [-10, 22, 1], [10, 22, 1], [-14, 26, 1.2], [14, 26, 1.2], [-28, 2, 1.4], [28, 2, 1.4], [-6, 30, 1], [6, 30, 1]].forEach(([x, z, s]) => tree(x, z, s));
+    // benches
+    box(3, .4, .9, 0x8a6a4a, -10, .5, 8, true); box(3, .4, .9, 0x8a6a4a, 10, .5, 8, true);
+
+    // classmates (NPC)
+    const cols = [[0x3d5a80, 0x2b2b2b], [0xb3473a, 0x4a3020], [0x2e7d4f, 0x1d1d1d], [0x7a4b8a, 0x3a2a1a], [0x4a6fa5, 0x6b4a2f]];
+    cols.forEach(([c, h], i) => {
+      const n = person(c, h);
+      const ax = -14 + i * 7, az = 2 + (i % 2) * 5;
+      npcs.push({ g: n, a: new THREE.Vector3(ax, 0, az), b: new THREE.Vector3(ax + (i % 2 ? 6 : -5), 0, az + (i % 2 ? -4 : 3)), t: i * .7, speed: .12 + i * .02 });
+    });
+
+    player = person(0x1f3a32, 0x222222);
+    player.position.set(0, 0, 34);
+    player.rotation.y = Math.PI;
+
+    clock = new THREE.Clock();
+    ray = new THREE.Raycaster(); pointer = new THREE.Vector2();
+    resize();
+    window.addEventListener('resize', resize);
+    renderer.domElement.addEventListener('pointerdown', onPick);
+    renderer.setAnimationLoop(tick);
+  }
+
+  function resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    camera.fov = w < 600 ? 68 : 55; camera.updateProjectionMatrix();
+  }
+  function blocked(x, z) {
+    if (x < -30 || x > 30 || z < -22 || z > 40) return true;
+    return colliders.some((c) => x > c.minX && x < c.maxX && z > c.minZ && z < c.maxZ);
+  }
+  function onPick(e) {
+    if (entering || panelOpen) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1; pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+    ray.setFromCamera(pointer, camera);
+    const hit = ray.intersectObjects(hotspots.flatMap((h) => h.meshes))[0];
+    if (hit && hit.object.userData.hot) openRoom(hit.object.userData.hot);
+  }
+
+  const camOffset = new THREE.Vector3(0, 7.5, 12);
+  const camTarget = new THREE.Vector3();
+  function tick() {
+    const dt = Math.min(clock.getDelta(), .05);
+    const t = clock.elapsedTime;
+    let moving = false;
+    if (entering) {
+      // walk through the gate
+      const dz = entering.to - player.position.z;
+      if (Math.abs(dz) < .1) { entering = null; finishEntry(); }
+      else { player.position.z += Math.sign(dz) * Math.min(Math.abs(dz), 7 * dt); player.rotation.y = Math.PI; moving = true; }
+    } else if (!panelOpen) {
+      let dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), dz = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+      if (dx || dz) {
+        const len = Math.hypot(dx, dz); dx /= len; dz /= len;
+        const sp = 8 * dt, nx = player.position.x + dx * sp, nz = player.position.z + dz * sp;
+        if (!blocked(nx, player.position.z)) player.position.x = nx;
+        if (!blocked(player.position.x, nz)) player.position.z = nz;
+        const target = Math.atan2(dx, dz);
+        let diff = target - player.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+        player.rotation.y += diff * Math.min(1, 12 * dt);
+        moving = true;
+      }
+    }
+    swing(player, moving, t);
+    npcs.forEach((n) => {
+      const k = (Math.sin(t * n.speed * 2 + n.t) + 1) / 2;
+      const prev = n.g.position.clone();
+      n.g.position.lerpVectors(n.a, n.b, k);
+      const d = n.g.position.clone().sub(prev);
+      if (d.lengthSq() > 1e-6) n.g.rotation.y = Math.atan2(d.x, d.z);
+      swing(n.g, true, t + n.t);
+    });
+    // nearest hotspot
+    let best = null, bd = 4.2;
+    if (!entering) hotspots.forEach((h) => { const d = h.pos.distanceTo(new THREE.Vector3(player.position.x, 0, player.position.z)); if (d < bd) { bd = d; best = h; } });
+    if ((best && best.key) !== (near && near.key)) {
+      near = best;
+      $('prompt').hidden = !near || panelOpen;
+      if (near) $('promptBtn').textContent = ROOM_NAMES[near.key] + ' 들어가기';
+    }
+    if (near) $('prompt').hidden = panelOpen;
+    camTarget.copy(player.position).add(camOffset);
+    camera.position.lerp(camTarget, Math.min(1, 5 * dt));
+    camera.lookAt(player.position.x, player.position.y + 1.5, player.position.z - 2);
+    renderer.render(scene, camera);
+  }
+  function swing(g, moving, t) {
+    const [l, r] = g.userData.legs; const a = moving ? Math.sin(t * 10) * .5 : 0;
+    l.rotation.x = a; r.rotation.x = -a;
+  }
+
+  // controls
+  const keyMap = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && panelOpen) { closeRoom(); return; }
+    if (panelOpen) return;
+    if (keyMap[e.code]) { keys[keyMap[e.code]] = true; e.preventDefault(); }
+    if ((e.code === 'Enter' || e.code === 'Space') && near && inSchool && document.activeElement === document.body) { openRoom(near.key); e.preventDefault(); }
+  });
+  window.addEventListener('keyup', (e) => { if (keyMap[e.code]) keys[keyMap[e.code]] = false; });
+  window.addEventListener('blur', () => { Object.keys(keys).forEach((k) => { keys[k] = false; }); });
+  document.querySelectorAll('#pad button').forEach((b) => {
+    const k = b.dataset.k;
+    const on = (e) => { e.preventDefault(); keys[k] = true; };
+    const off = () => { keys[k] = false; };
+    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
+  });
+  $('promptBtn').addEventListener('click', () => { if (near) openRoom(near.key); });
+
+  // ---------- entering ----------
+  function finishEntry() {
+    inSchool = true;
+    ['idcard', 'places', 'pad', 'help'].forEach((id) => { $(id).hidden = false; });
+    renderHeader();
+  }
+  $('enter').addEventListener('click', async () => {
+    const msg = checkIn();
+    $('intro').hidden = true;
+    if (!hasGL || !window.THREE) {
+      inSchool = true; renderHeader();
+      ['idcard', 'places'].forEach((id) => { $(id).hidden = false; });
+      const f = document.createElement('div'); f.className = 'fallback';
+      f.innerHTML = '<div><p>이 기기에서는 3D 학교를 그릴 수 없어요.<br>오른쪽 위 목록에서 장소를 골라 들어가세요.</p></div>';
+      document.body.appendChild(f); toast(msg); return;
+    }
+    try { await Promise.race([document.fonts.load('60px "Black Han Sans"'), new Promise((r) => setTimeout(r, 1200))]); } catch (e) {}
+    buildCampus();
+    entering = { to: 16 };
+    toast(msg);
+  });
 })();
 </script>
