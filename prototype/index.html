@@ -1,0 +1,375 @@
+<title>AI 학교 시제품</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: a school building on one screen. Chalkboard header with the student ID, then tabbed "rooms" (교실, 게시판, 수강신청, 동아리, 매점). */
+:root {
+  --board: #1f3a32;      /* chalkboard green */
+  --board-ink: #eef3ea;
+  --chalk: #f2c94c;      /* yellow chalk accent */
+  --bg: #f5f6f1;
+  --paper: #ffffff;
+  --ink: #1d2420;
+  --muted: #5d6b63;
+  --line: #d9ded6;
+  --stamp: #c0392b;
+  --good: #2e7d4f;
+  --font-display: "Black Han Sans", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --board: #16291f; --board-ink: #e6ede3; --chalk: #f2c94c;
+    --bg: #101512; --paper: #18201b; --ink: #e8ece6; --muted: #9aa89f; --line: #2c3830;
+    --stamp: #ef6f61; --good: #5cc28a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --board: #16291f; --board-ink: #e6ede3; --chalk: #f2c94c;
+  --bg: #101512; --paper: #18201b; --ink: #e8ece6; --muted: #9aa89f; --line: #2c3830;
+  --stamp: #ef6f61; --good: #5cc28a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 960px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+.board { background: var(--board); color: var(--board-ink); }
+.board .wrap { padding-block: 20px 18px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+.school-name { font-family: var(--font-display); font-size: 30px; letter-spacing: .02em; margin: 0; }
+.school-name span { color: var(--chalk); }
+.tagline { margin: 2px 0 0; opacity: .8; font-size: 13px; }
+.idcard { background: rgba(255,255,255,.08); border: 1px dashed rgba(255,255,255,.35); border-radius: 10px; padding: 10px 14px; min-width: 0; display: grid; gap: 2px; font-size: 13px; }
+.idcard b { font-size: 15px; }
+.idcard .row { display: flex; gap: 12px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.chip { display: inline-block; font-size: 11.5px; letter-spacing: .03em; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--board); }
+nav.tabs .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 0; }
+nav.tabs a { flex: none; padding: 12px 14px; color: var(--muted); text-decoration: none; font-weight: 500; border-bottom: 3px solid transparent; }
+nav.tabs a[aria-current="page"] { color: var(--ink); border-color: var(--chalk); }
+nav.tabs a:focus-visible, button:focus-visible { outline: 2px solid var(--chalk); outline-offset: 2px; }
+section.room { display: grid; gap: 16px; padding-top: 20px; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 22px; margin: 0; text-wrap: balance; }
+h3 { margin: 0 0 6px; font-size: 16px; }
+.lead { color: var(--muted); margin: 0; max-width: 65ch; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.muted { color: var(--muted); font-size: 13px; }
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 8px 14px; }
+button.primary { background: var(--board); color: var(--board-ink); border-color: var(--board); font-weight: 700; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.stamps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0; }
+.stamp { aspect-ratio: 1; max-width: 100%; border: 1.5px dashed var(--line); border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+.stamp.on { border: 2px solid var(--stamp); color: var(--stamp); font-weight: 700; transform: rotate(-8deg); }
+.quiz-opts { display: grid; gap: 8px; margin-top: 10px; }
+.quiz-opts button { text-align: left; }
+.quiz-opts button.right { border-color: var(--good); color: var(--good); font-weight: 700; }
+.quiz-opts button.wrong { border-color: var(--stamp); color: var(--stamp); }
+.post { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 12px; }
+.post:first-of-type { border-top: 0; padding-top: 0; }
+.example { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 6px; vertical-align: middle; }
+.promo { border: 2px solid var(--chalk); border-radius: 10px; padding: 12px 16px; background: color-mix(in srgb, var(--chalk) 12%, var(--paper)); display: grid; gap: 2px; }
+.promo .where { font-size: 11.5px; letter-spacing: .04em; color: var(--muted); }
+.gate { border-left: 4px solid var(--chalk); background: var(--paper); padding: 12px 16px; border-radius: 0 10px 10px 0; }
+.tt-scroll { overflow-x: auto; }
+table.tt { border-collapse: collapse; width: 100%; min-width: 640px; background: var(--paper); }
+.tt th, .tt td { border: 1px solid var(--line); padding: 8px; vertical-align: top; font-size: 13px; }
+.tt th { background: var(--board); color: var(--board-ink); font-weight: 500; }
+.tt td.time { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; width: 70px; }
+.lec { display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin-bottom: 6px; }
+.lec .t { font-weight: 700; }
+.lec .meta { font-size: 12px; color: var(--muted); }
+.lec .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.lec .actions button { padding: 4px 8px; font-size: 12px; }
+.lec.newbie { border-style: dashed; }
+.free { color: var(--good); }
+.layout-tt { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) 220px; }
+.side { display: grid; gap: 14px; align-content: start; }
+.club ul, .shop ul { margin: 6px 0 10px; padding-left: 18px; }
+.shop-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding: 10px 0; }
+.shop-item:first-of-type { border-top: 0; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 14px; max-width: calc(100% - 32px); z-index: 20; }
+@media (max-width: 720px) {
+  .board .wrap { grid-template-columns: 1fr; }
+  .layout-tt { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .stamp.on { transform: none; } }
+</style>
+
+<header class="board">
+  <div class="wrap">
+    <div>
+      <h1 class="school-name">AI <span>학교</span></h1>
+      <p class="tagline">놀러 와서 배우고, 동아리에서 함께 크는 온라인 학교 · 시제품</p>
+    </div>
+    <div class="idcard" aria-label="학생증">
+      <b>학생증 · <span id="grade">1학년</span></b>
+      <div class="row"><span>포인트 <b id="points">0</b>P</span><span>오늘 등교 <b id="minutes">0분</b></span></div>
+      <div class="row"><span>이번 주 출석 <b id="stampCount">0</b>/7</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="학교 안 장소">
+  <div class="wrap">
+    <a href="#classroom">교실</a>
+    <a href="#board">교내 게시판</a>
+    <a href="#timetable">시간표·수강신청</a>
+    <a href="#clubs">동아리</a>
+    <a href="#store">매점</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- 교실: 0단계 재미 요소 -->
+  <section class="room" id="room-classroom">
+    <h2>오늘도 등교했나요?</h2>
+    <p class="lead">출석 도장을 찍고, 쉬는 시간 퀴즈를 풀고, 오늘의 급식(AI 팁)을 받아 가세요. 포인트는 매점에서 강의 할인권으로 바꿀 수 있어요.</p>
+    <div class="grid">
+      <div class="panel">
+        <h3>출석 도장</h3>
+        <p class="muted">하루 한 번 등교하면 도장 하나. 7개를 모으면 주간 개근상 +30P.</p>
+        <div class="stamps" id="stamps"></div>
+        <button class="primary" id="checkin">등교하기</button>
+      </div>
+      <div class="panel">
+        <h3>쉬는 시간 퀴즈</h3>
+        <p class="muted">하루 한 문제. 맞히면 +10P.</p>
+        <p id="quizQ"></p>
+        <div class="quiz-opts" id="quizOpts"></div>
+      </div>
+      <div class="panel">
+        <h3>오늘의 급식 <span class="muted">AI 팁 한 접시</span></h3>
+        <p id="lunch"></p>
+        <p class="muted">매일 바뀌어요.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>등교 시간은 이렇게 세요</h3>
+      <p class="muted">이 화면을 실제로 보고 있을 때만 시간이 올라가고, 다른 탭으로 가면 멈춰요. 게시판 읽기 시간도 포함되며 하루 최대 30분까지만 인정해요.</p>
+    </div>
+  </section>
+
+  <!-- 교내 게시판: 인스타 이벤트 -->
+  <section class="room" id="room-board" hidden>
+    <h2>교내 게시판</h2>
+    <p class="lead">운영자 인스타그램의 댓글 이벤트와 리워드 소식이 여기에 올라와요. 글을 읽는 동안에도 등교 시간으로 인정돼요.</p>
+    <div class="promo">
+      <span class="where">정문 게시판 · 홍보 자리 (가장 잘 보이는 자리)</span>
+      <b>[홍보 예시] 왕초보 ChatGPT 업무 자동화 무료 특강, 이번 주 목요일 밤 9시</b>
+      <span class="muted">강사가 홍보비를 내고 올린 자리예요. 모든 홍보 글은 AI 자동 검사를 통과해야 걸립니다.</span>
+    </div>
+    <div class="panel" id="posts"></div>
+  </section>
+
+  <!-- 시간표·수강신청 -->
+  <section class="room" id="room-timetable" hidden>
+    <h2>이번 주 시간표</h2>
+    <div class="gate">
+      <b>수강신청은 아직 열리지 않았어요.</b>
+      <span class="muted"> 지금은 관심 강의를 담아두면 수강신청이 열릴 때 알려드려요. 모든 강의는 온라인이고, 내용은 강사가 정해요.</span>
+    </div>
+    <div class="layout-tt">
+      <div class="tt-scroll"><table class="tt" id="tt"></table></div>
+      <aside class="side">
+        <div class="promo">
+          <span class="where">수강신청 옆 게시판 · 홍보 자리</span>
+          <b>[홍보 예시] 미드저니로 만드는 인스타 콘텐츠</b>
+          <span class="muted">무료 1회 + 유료 4주 과정</span>
+        </div>
+        <div class="panel">
+          <h3>담은 강의</h3>
+          <div id="wish" class="muted">아직 없어요.</div>
+        </div>
+        <div class="panel">
+          <h3>점선 칸은?</h3>
+          <p class="muted">신규 강사 전용 자리예요. 본인인증을 한 강사가 평생 한 번만 쓸 수 있어요.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 동아리 -->
+  <section class="room" id="room-clubs" hidden>
+    <h2>동아리</h2>
+    <p class="lead">같은 주제의 강의를 담은(수강한) 학생만 가입할 수 있어요. 혜택은 강사가 직접 올리고, 학교는 자동 규칙(현금·고액 상품권·술 금지, 1인 월 3만원 이하)만 검사해요.</p>
+    <div class="grid" id="clubs"></div>
+  </section>
+
+  <!-- 매점 -->
+  <section class="room" id="room-store" hidden>
+    <h2>매점</h2>
+    <p class="lead">포인트를 할인권으로 바꿔요. 할인권은 강사가 홍보용으로 제공한 것이라 학교 돈이 들지 않아요. 포인트는 현금으로 바꿀 수 없어요.</p>
+    <div class="panel shop" id="shop"></div>
+  </section>
+
+  <p class="muted" style="margin-top:28px">시제품입니다. 강의, 강사, 게시글, 동아리는 모두 예시이며 실제 결제나 가입은 일어나지 않아요. 기록은 이 브라우저에만 저장돼요.</p>
+</main>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+(function () {
+  const KEY = 'ai-school-proto-v1';
+  const today = new Date().toISOString().slice(0, 10);
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const st = Object.assign({ points: 0, stamps: [], quizDay: '', secondsByDay: {}, wish: [], clubs: [], coupons: [], reports: {} }, load());
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const $ = (id) => document.getElementById(id);
+  const toast = (msg) => { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 2400); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---- sample content (examples) ----
+  const QUIZ = [
+    { q: 'ChatGPT에 더 좋은 답을 받는 방법은?', o: ['짧게 한 단어로 묻기', '역할과 원하는 형식을 함께 알려주기', '영어로만 묻기'], a: 1 },
+    { q: '이미지 생성 AI에 넣는 설명 문장을 뭐라고 부를까요?', o: ['프롬프트', '플러그인', '쿠키'], a: 0 },
+    { q: 'AI 답변을 그대로 믿으면 안 되는 이유는?', o: ['항상 느려서', '틀린 내용을 그럴듯하게 말할 수 있어서', '무료라서'], a: 1 }
+  ];
+  const LUNCH = [
+    '오늘의 급식: 엑셀 수식이 막히면 "이 표에서 B열 합계를 구하는 수식 알려줘"라고 표째 붙여 넣어 보세요.',
+    '오늘의 급식: 긴 글은 "세 줄로 요약하고, 할 일만 따로 뽑아줘"라고 부탁하면 회의록이 5분 만에 끝나요.',
+    '오늘의 급식: 블로그 글감이 없을 땐 "내 직업으로 초보자가 궁금해할 질문 20개"를 물어보세요.'
+  ];
+  const POSTS = [
+    { t: '[인스타 이벤트] 댓글로 "AI로 해보고 싶은 일"을 남겨주세요', b: '추첨 10명에게 커피 쿠폰. 참가비 없음. 당첨 발표는 이 게시판에서 해요.', d: '12월 3일' },
+    { t: '[리워드] 친구 태그하고 학생증 캡처 올리면 50P', b: '포인트는 매점에서 강의 할인권으로 바꿀 수 있어요.', d: '12월 2일' },
+    { t: '[공지] 수강신청 오픈 예정', b: '하루 방문 학생이 300명을 넘으면 1기 수강신청을 열어요. 담아둔 강의는 알림이 가요.', d: '12월 1일' }
+  ];
+  const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+  const SLOTS = ['오전 10시', '저녁 7시', '밤 9시'];
+  const LECS = [
+    { id: 'l1', d: 0, s: 1, t: 'ChatGPT 업무 자동화 입문', who: '김OO 강사', topic: 'AI 업무', price: 0, score: 92 },
+    { id: 'l2', d: 0, s: 2, t: '노션 AI로 1인 사업 관리', who: '박OO 강사', topic: 'AI 업무', price: 29000, score: 84 },
+    { id: 'l3', d: 1, s: 2, t: '미드저니 인스타 콘텐츠', who: '이OO 강사', topic: 'AI 디자인', price: 0, score: 88 },
+    { id: 'l4', d: 2, s: 1, t: 'AI 영상 쇼츠 만들기', who: '최OO 강사', topic: 'AI 영상', price: 39000, score: 79 },
+    { id: 'l5', d: 3, s: 2, t: '왕초보 프롬프트 특강', who: '정OO 강사', topic: 'AI 업무', price: 0, score: 90 },
+    { id: 'l6', d: 4, s: 1, t: '신규 강사 자리', who: '새 강사를 기다려요', topic: '', price: null, score: null, newbie: true },
+    { id: 'l7', d: 5, s: 0, t: 'AI로 엑셀 데이터 정리', who: '한OO 강사', topic: 'AI 업무', price: 25000, score: 86 },
+    { id: 'l8', d: 6, s: 0, t: '그림 AI로 굿즈 디자인', who: '윤OO 강사', topic: 'AI 디자인', price: 35000, score: 81 }
+  ];
+  const CLUBS = [
+    { id: 'c1', n: '강남 · AI 업무자동화 동아리', topic: 'AI 업무', host: '김OO 강사', members: 23, perks: ['모임 출석 시 커피 쿠폰 1장', '유료 강의 20% 할인권', '스터디룸 2시간 대여'] },
+    { id: 'c2', n: '온라인 · AI 디자인 동아리', topic: 'AI 디자인', host: '이OO 강사', members: 41, perks: ['작품 피드백 월 1회', '굿즈 제작 템플릿', '짝꿍 2명이 함께 수강하면 각 15% 할인'] },
+    { id: 'c3', n: '부산 · AI 영상 동아리', topic: 'AI 영상', host: '최OO 강사', members: 12, perks: ['촬영 공간 대여 할인', '다음 강의 1회 무료권'] }
+  ];
+  const SHOP = [
+    { id: 's1', n: '유료 강의 10% 할인권', cost: 50, from: '박OO 강사 제공' },
+    { id: 's2', n: 'AI 영상 강의 1회 무료 체험권', cost: 120, from: '최OO 강사 제공' },
+    { id: 's3', n: '프롬프트 모음 PDF', cost: 30, from: '정OO 강사 제공' }
+  ];
+
+  // ---- header / student ID ----
+  const gradeOf = () => { const n = st.stamps.length; return n >= 60 ? '6학년' : n >= 40 ? '5학년' : n >= 25 ? '4학년' : n >= 14 ? '3학년' : n >= 7 ? '2학년' : '1학년'; };
+  const weekStamps = () => { const now = new Date(); const day = (now.getDay() + 6) % 7; const mon = new Date(now); mon.setDate(now.getDate() - day); return DAYS.map((_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return d.toISOString().slice(0, 10); }); };
+  function renderHeader() {
+    $('points').textContent = st.points;
+    $('grade').textContent = gradeOf();
+    $('minutes').textContent = Math.floor((st.secondsByDay[today] || 0) / 60) + '분';
+    const w = weekStamps();
+    $('stampCount').textContent = w.filter((d) => st.stamps.includes(d)).length;
+  }
+
+  // ---- classroom ----
+  function renderStamps() {
+    const w = weekStamps();
+    $('stamps').innerHTML = w.map((d, i) => `<div class="stamp ${st.stamps.includes(d) ? 'on' : ''}" aria-label="${DAYS[i]}요일 ${st.stamps.includes(d) ? '출석' : '미출석'}">${st.stamps.includes(d) ? '출석' : DAYS[i]}</div>`).join('');
+    const done = st.stamps.includes(today);
+    $('checkin').disabled = done;
+    $('checkin').textContent = done ? '오늘 등교 완료' : '등교하기';
+  }
+  $('checkin').addEventListener('click', () => {
+    if (st.stamps.includes(today)) return;
+    st.stamps.push(today); st.points += 5;
+    const full = weekStamps().every((d) => st.stamps.includes(d));
+    if (full) { st.points += 30; toast('개근상! +30P'); } else toast('등교 완료! 도장 +5P');
+    save(); renderStamps(); renderHeader();
+  });
+  const dayIndex = Math.floor(Date.now() / 864e5);
+  function renderQuiz() {
+    const q = QUIZ[dayIndex % QUIZ.length];
+    $('quizQ').textContent = q.q;
+    const solved = st.quizDay === today;
+    $('quizOpts').innerHTML = q.o.map((o, i) => `<button data-i="${i}" ${solved ? 'disabled' : ''} class="${solved && i === q.a ? 'right' : ''}">${esc(o)}</button>`).join('');
+    $('quizOpts').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      const i = Number(b.dataset.i); st.quizDay = today;
+      if (i === q.a) { st.points += 10; toast('정답! +10P'); } else { b.classList.add('wrong'); toast('아쉬워요. 내일 다시 도전!'); }
+      save(); renderHeader();
+      $('quizOpts').querySelectorAll('button').forEach((x, j) => { x.disabled = true; if (j === q.a) x.classList.add('right'); });
+    }));
+  }
+  $('lunch').textContent = LUNCH[dayIndex % LUNCH.length];
+
+  // ---- board ----
+  $('posts').innerHTML = POSTS.map((p, i) => `<article class="post"><b>${esc(p.t)}<span class="example">예시</span></b><span>${esc(p.b)}</span><span class="muted">${p.d} · <button data-report="p${i}" style="padding:2px 8px;font-size:12px">신고</button></span></article>`).join('');
+
+  // ---- timetable ----
+  function renderTT() {
+    let h = '<thead><tr><th scope="col">시간</th>' + DAYS.map((d) => `<th scope="col">${d}</th>`).join('') + '</tr></thead><tbody>';
+    SLOTS.forEach((s, si) => {
+      h += `<tr><td class="time">${s}</td>`;
+      DAYS.forEach((_, di) => {
+        const ls = LECS.filter((l) => l.d === di && l.s === si && !(st.reports[l.id] >= 3));
+        h += '<td>' + ls.map((l) => l.newbie
+          ? `<div class="lec newbie"><span class="t">${esc(l.t)}</span><span class="meta">${esc(l.who)}</span></div>`
+          : `<div class="lec"><span class="t">${esc(l.t)}<span class="example">예시</span></span><span class="meta">${esc(l.who)} · 점수 ${l.score} · ${l.price ? l.price.toLocaleString('ko-KR') + '원' : '<b class="free">무료</b>'}</span><span class="actions"><button data-wish="${l.id}">${st.wish.includes(l.id) ? '담음' : '관심 담기'}</button><button data-report="${l.id}">신고</button></span></div>`).join('') + '</td>';
+      });
+      h += '</tr>';
+    });
+    $('tt').innerHTML = h + '</tbody>';
+    const w = LECS.filter((l) => st.wish.includes(l.id));
+    $('wish').innerHTML = w.length ? w.map((l) => `<div>${esc(l.t)}</div>`).join('') : '아직 없어요.';
+  }
+  document.addEventListener('click', (e) => {
+    const w = e.target.closest('[data-wish]');
+    if (w) {
+      const id = w.dataset.wish;
+      st.wish = st.wish.includes(id) ? st.wish.filter((x) => x !== id) : st.wish.concat(id);
+      toast(st.wish.includes(id) ? '담았어요. 수강신청이 열리면 알려드릴게요.' : '담기를 취소했어요.');
+      save(); renderTT(); renderClubs();
+    }
+    const r = e.target.closest('[data-report]');
+    if (r) {
+      const id = r.dataset.report; st.reports[id] = (st.reports[id] || 0) + 1; save();
+      toast('신고가 접수됐어요. 신고가 3건 쌓이면 자동으로 숨겨지고 운영자가 확인해요.');
+      renderTT();
+    }
+  });
+
+  // ---- clubs ----
+  function renderClubs() {
+    const myTopics = new Set(LECS.filter((l) => st.wish.includes(l.id)).map((l) => l.topic));
+    $('clubs').innerHTML = CLUBS.map((c) => {
+      const can = myTopics.has(c.topic), joined = st.clubs.includes(c.id);
+      return `<div class="panel club"><h3>${esc(c.n)}<span class="example">예시</span></h3><span class="muted">${esc(c.host)} 운영 · 회원 ${c.members}명 · 주제 ${esc(c.topic)}</span><ul>${c.perks.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${joined ? '<button disabled>가입 완료</button>' : `<button class="primary" data-join="${c.id}" ${can ? '' : 'disabled'}>가입하기</button>`}${can || joined ? '' : `<p class="muted">"${esc(c.topic)}" 강의를 먼저 담아야(수강해야) 가입할 수 있어요.</p>`}</div>`;
+    }).join('');
+    $('clubs').querySelectorAll('[data-join]').forEach((b) => b.addEventListener('click', () => { st.clubs.push(b.dataset.join); save(); toast('동아리에 가입했어요!'); renderClubs(); }));
+  }
+
+  // ---- store ----
+  function renderShop() {
+    $('shop').innerHTML = SHOP.map((s) => `<div class="shop-item"><div><b>${esc(s.n)}</b><span class="example">예시</span><div class="muted">${esc(s.from)}</div></div><button data-buy="${s.id}" ${st.points < s.cost ? 'disabled' : ''}>${s.cost}P 교환</button></div>`).join('') + (st.coupons.length ? `<p class="muted">내 할인권: ${st.coupons.map((id) => esc(SHOP.find((s) => s.id === id).n)).join(', ')}</p>` : '');
+    $('shop').querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', () => { const s = SHOP.find((x) => x.id === b.dataset.buy); if (st.points < s.cost) return; st.points -= s.cost; st.coupons.push(s.id); save(); toast(s.n + ' 교환 완료'); renderShop(); renderHeader(); }));
+  }
+
+  // ---- attendance time: counts only while visible, 30 min/day cap ----
+  setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    const cur = st.secondsByDay[today] || 0;
+    if (cur >= 1800) return;
+    st.secondsByDay[today] = cur + 5;
+    if ((cur + 5) % 60 === 0) { save(); renderHeader(); }
+  }, 5000);
+
+  // ---- routing ----
+  const ROOMS = ['classroom', 'board', 'timetable', 'clubs', 'store'];
+  function route() {
+    const r = ROOMS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'classroom';
+    ROOMS.forEach((x) => { $('room-' + x).hidden = x !== r; });
+    document.querySelectorAll('nav.tabs a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + r ? 'page' : 'false'));
+    if (r === 'store') renderShop();
+  }
+  window.addEventListener('hashchange', route);
+
+  renderHeader(); renderStamps(); renderQuiz(); renderTT(); renderClubs(); renderShop(); route();
+})();
+</script>
