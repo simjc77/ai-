@@ -100,7 +100,12 @@ h4 { margin: 0 0 4px; font-size: 14px; }
 .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
 .muted { color: var(--muted); font-size: 13px; }
 .stamps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0; }
-.stamp { aspect-ratio: 1; max-width: 100%; border: 1.5px dashed var(--line); border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+.stamp { min-width: 0; overflow: hidden; aspect-ratio: 1; max-width: 100%; border: 1.5px dashed var(--line); border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+.stamp.early { border: 2px solid var(--warn); color: var(--warn); font-size: 11px; text-align: center; line-height: 1.2; }
+.stamp.absent { border-style: solid; opacity: .55; font-size: 11px; text-align: center; line-height: 1.2; }
+.stamp.now { border: 2px dashed var(--good); color: var(--good); font-size: 11px; text-align: center; line-height: 1.2; }
+.att-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 6px; }
+.att-bar i { display: block; height: 100%; background: var(--good); }
 .stamp.on { border: 2px solid var(--stamp); color: var(--stamp); font-weight: 700; transform: rotate(-8deg); }
 .quiz-opts { display: grid; gap: 8px; margin-top: 10px; }
 .quiz-opts button { text-align: left; }
@@ -143,11 +148,71 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
   .form .row2 { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
-  #places { top: calc(122px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); display: flex; overflow-x: auto; justify-items: initial; }
+  #places { top: calc(146px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); display: flex; overflow-x: auto; justify-items: initial; }
   #places button { flex: none; }
-  #online { top: calc(140px + env(safe-area-inset-top, 0px)); }
+  #online { top: calc(186px + env(safe-area-inset-top, 0px)); }
   #emotes .row { max-width: 170px; }
 }
+/* ---- chat (Kakao-style) ---- */
+#chatBtn { background: #fee500; color: #191919; border: 0; font-weight: 700; padding: 8px 14px; font-size: 14px; position: relative; }
+#chatBadge { position: absolute; top: -7px; right: -7px; background: #ff5a3c; color: #fff; border-radius: 10px; font-size: 11px; min-width: 20px; height: 20px; line-height: 20px; padding: 0 5px; text-align: center; font-weight: 700; }
+#chat { position: fixed; z-index: 35; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 370px; height: min(640px, calc(100dvh - 32px)); display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: #fff; color: #191919; box-shadow: 0 18px 50px rgba(0,0,0,.35); font-size: 14px; }
+#chat[hidden] { display: none; }
+.k-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: #fff; border-bottom: 1px solid #eee; }
+.k-head b { flex: 1; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-head button { background: none; border: 0; color: #191919; font-size: 20px; padding: 2px 8px; }
+#chatBody { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+#chatBody.k-list { background: #fff; }
+#chatBody.k-room-view { background: #b2c7d9; padding: 8px 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.k-sec { font-size: 12px; color: #888; padding: 12px 16px 4px; }
+.k-room { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fff; border: 0; border-radius: 0; padding: 10px 16px; color: #191919; }
+.k-room:hover { background: #f6f6f6; }
+.k-av { width: 44px; height: 44px; border-radius: 16px; display: grid; place-items: center; font-size: 20px; flex: none; border: 0; padding: 0; color: #191919; font-weight: 700; }
+.k-av.sm { width: 36px; height: 36px; border-radius: 13px; font-size: 14px; align-self: flex-start; }
+.k-av.ghost { visibility: hidden; }
+.k-mid { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.k-mid b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-mid span { color: #777; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-meta { display: grid; justify-items: end; gap: 4px; font-size: 11px; color: #999; }
+.k-meta i { font-style: normal; background: #ff5a3c; color: #fff; border-radius: 10px; padding: 0 6px; font-size: 11px; line-height: 18px; min-width: 18px; text-align: center; }
+.k-req { display: flex; align-items: center; gap: 10px; padding: 8px 16px; }
+.k-req b { flex: 1; }
+.k-req-btns { display: flex; gap: 6px; }
+.k-req-btns button { padding: 5px 10px; font-size: 13px; background: #fff; color: #191919; border: 1px solid #ddd; }
+.k-req-btns button:first-child { background: #fee500; border-color: #fee500; font-weight: 700; }
+.k-note { font-size: 12px; color: #888; padding: 12px 16px; margin: 0; line-height: 1.5; }
+.k-safe { align-self: center; font-size: 11.5px; color: #4a5a6a; background: rgba(255,255,255,.55); border-radius: 10px; padding: 5px 10px; margin: 4px 0 8px; text-align: center; max-width: 92%; }
+.k-msg { display: flex; gap: 8px; align-items: flex-end; margin-top: 6px; }
+.k-msg.cont { margin-top: 0; }
+.k-msg.me { justify-content: flex-end; }
+.k-col { display: grid; gap: 3px; min-width: 0; max-width: 76%; }
+.k-name { font-size: 12px; color: #3a4652; }
+.k-line { display: flex; align-items: flex-end; gap: 5px; }
+.k-bub { background: #fff; border-radius: 4px 14px 14px 14px; padding: 7px 11px; line-height: 1.45; word-break: break-word; white-space: pre-wrap; color: #191919; }
+.k-msg.me .k-bub { background: #fee500; border-radius: 14px 4px 14px 14px; max-width: 76%; }
+.k-bub.hid { color: #888; font-style: italic; background: #eef2f5; }
+.k-time { font-size: 10.5px; color: #55606b; white-space: nowrap; display: flex; gap: 4px; align-items: center; flex: none; }
+.k-rep { background: none; border: 0; padding: 0 2px; font-size: 10.5px; color: #c0392b; text-decoration: underline; }
+#chatCompose { display: flex; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 1px solid #eee; }
+#chatCompose[hidden] { display: none; }
+#chatInput { flex: 1; border: 0; background: #f3f3f3; border-radius: 18px; padding: 9px 14px; color: #191919; font-size: 15px; }
+#chatCompose button { background: #fee500; color: #191919; border: 0; border-radius: 18px; padding: 0 16px; font-weight: 700; }
+/* ---- OX quiz bar ---- */
+#oxBar { top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 6px; border-radius: 22px; max-width: min(560px, calc(100% - 520px)); min-width: 0; font-size: 13px; }
+#oxBar .ox-tag { background: #3d7bd9; color: #fff; border-radius: 14px; padding: 2px 8px; font-weight: 700; flex: none; }
+#oxBar.live .ox-tag { background: #d64545; }
+#oxText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#oxTime { color: var(--chalk); flex: none; font-variant-numeric: tabular-nums; }
+#oxGo { flex: none; background: rgba(255,255,255,.14); color: #eef3ea; border: 1px solid rgba(255,255,255,.3); padding: 3px 10px; font-size: 12px; border-radius: 14px; }
+/* ---- looks ---- */
+.look-row { display: grid; gap: 6px; margin-bottom: 12px; }
+.look-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.look { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 6px 10px; }
+.look small { color: var(--muted); font-size: 11px; }
+.look.on { border-color: var(--chalk); box-shadow: 0 0 0 2px color-mix(in srgb, var(--chalk) 40%, transparent); }
+.look .sw { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); }
+@media (max-width: 900px) { #oxBar { left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); transform: none; max-width: none; top: auto; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 600px) { #chat { inset: 0; width: auto; height: 100dvh; border-radius: 0; } #oxBar { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); } }
 @media (prefers-reduced-motion: reduce) { .stamp.on { transform: none; } }
 </style>
 
@@ -169,7 +234,9 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
   <span class="who" id="whoami">손님</span>
   <span>포인트 <b id="points">0</b>P · 오늘 등교 <b id="minutes">0분</b></span>
   <span>이번 주 출석 <b id="stampCount">0</b>/7</span>
+  <span>오늘 별 <b id="starCount">0</b>/6 · OX <b id="oxWins">0</b>승</span>
 </div>
+<div class="hud glass" id="oxBar" hidden><span class="ox-tag">OX</span><span id="oxText">OX 퀴즈쇼</span><b id="oxTime"></b><button id="oxGo">운동장 가기</button></div>
 <div class="hud glass" id="online" hidden>지금 학교에 <b id="onlineCount">1</b>명</div>
 <div class="hud" id="places" hidden>
   <button data-go="classroom">본관 교실</button>
@@ -188,6 +255,7 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
   <button class="right" data-k="right" aria-label="오른쪽">▶</button>
 </div>
 <div class="hud" id="emotes" hidden>
+  <button id="chatBtn" aria-label="대화창 열기">💬 대화<span id="chatBadge" hidden>0</span></button>
   <div class="row" aria-label="친구에게 인사">
     <button class="hudbtn" data-say="0">안녕!</button>
     <button class="hudbtn" data-say="1">같이 공부해요</button>
@@ -206,8 +274,9 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
         <div class="grid">
           <div class="panel">
             <h3>출석 도장</h3>
-            <p class="muted">하루 한 번 등교하면 도장 하나(+5P). 7개를 모으면 주간 개근상 +30P.</p>
+            <p class="muted">등교하고 학교 화면에 10분 머무르면 출석 도장(+5P). 못 채우고 나가면 조퇴, 안 오면 결석이에요.<br>주 개근상(7일 출석) +30P · 월 개근상(한 달 내내 출석) +150P와 강사 제공 상품 응모권.</p>
             <div class="stamps" id="stamps"></div>
+            <div id="attend"></div>
           </div>
           <div class="panel">
             <h3>쉬는 시간 퀴즈</h3>
@@ -268,6 +337,7 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
 
       <section class="room" id="room-store" hidden>
         <p class="lead">포인트를 할인권으로 바꿔요. 할인권은 강사가 홍보용으로 제공한 것이라 학교 돈이 들지 않아요. 포인트는 현금으로 바꿀 수 없어요.</p>
+        <div class="panel"><h3>꾸미기 <span class="muted">교복 · 머리 · 모자 · 가방</span></h3><div id="looks"></div></div>
         <div class="panel" id="shop"></div>
       </section>
 
@@ -326,6 +396,7 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
             </form>
           </div>
           <div class="panel"><h3>신고된 강의</h3><div id="reportList" class="muted">신고가 없어요.</div></div>
+          <div class="panel"><h3>신고된 대화</h3><div id="chatReportList" class="muted">신고된 대화가 없어요.</div></div>
           <div class="panel"><h3>강사 관리</h3><div id="teacherList" class="muted">등록한 강사가 없어요.</div></div>
         </div>
       </section>
@@ -335,6 +406,11 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
 </div>
 
 <div class="toast" id="toast" hidden role="status"></div>
+<div id="chat" hidden role="dialog" aria-label="채팅">
+  <div class="k-head"><button id="chatBack" aria-label="채팅방 목록" hidden>‹</button><b id="chatTitle">채팅</b><button id="chatClose" aria-label="닫기">✕</button></div>
+  <div id="chatBody" class="k-list"></div>
+  <form id="chatCompose" hidden><input id="chatInput" maxlength="120" autocomplete="off" placeholder="메시지 입력" aria-label="메시지"><button type="submit">전송</button></form>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -476,21 +552,45 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
   function renderHeader() {
     $('points').textContent = st.points;
     $('grade').textContent = gradeOf();
-    $('minutes').textContent = Math.floor((st.secondsByDay[today] || 0) / 60) + '분';
+    const mm = Math.floor((st.secondsByDay[today] || 0) / 60);
+    $('minutes').textContent = st.stamps.includes(today) ? '출석 완료' : Math.min(mm, REQ_MIN) + '/' + REQ_MIN + '분';
     $('stampCount').textContent = weekStamps().filter((d) => st.stamps.includes(d)).length;
+    $('starCount').textContent = st.stars && st.stars.day === today ? st.stars.got.length : 0;
+    $('oxWins').textContent = (st.ox && st.ox.wins) || 0;
   }
+  // Attendance rule: pressing 등교 marks arrival; staying REQ_MIN minutes (screen actually open) completes 출석.
+  // Arrived but not completed = 조퇴. Not arrived = 결석. 주 개근상 = 7 days 출석, 월 개근상 = every day of the month 출석.
+  const REQ_MIN = 10;
+  if (!Array.isArray(st.arrived)) st.arrived = st.stamps.slice();
+  const monthDays = () => { const n = new Date(); const y = n.getFullYear(), m = n.getMonth(); const last = new Date(y, m + 1, 0).getDate(); return Array.from({ length: last }, (_, i) => { const d = new Date(y, m, i + 1); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }); };
+  const firstDay = () => [...st.arrived, ...st.stamps].sort()[0] || today;
+  const dayStatus = (d) => (st.stamps.includes(d) ? 'ok' : d === today ? (st.arrived.includes(d) ? 'now' : 'none') : d > today || d < firstDay() ? 'future' : st.arrived.includes(d) ? 'early' : 'absent');
   function checkIn() {
-    if (st.stamps.includes(today)) return '오늘도 등교했어요. 반가워요!';
-    st.stamps.push(today); st.points += 5;
-    let msg = '등교 완료! 출석 도장 +5P';
-    if (weekStamps().every((d) => st.stamps.includes(d))) { st.points += 30; msg = '등교 완료! 주간 개근상 +30P'; }
-    save(); return msg;
+    if (st.stamps.includes(today)) return '오늘 출석은 이미 끝났어요. 반가워요!';
+    if (!st.arrived.includes(today)) { st.arrived.push(today); save(); }
+    const left = Math.max(0, REQ_MIN - Math.floor((st.secondsByDay[today] || 0) / 60));
+    return `등교했어요! ${left}분 더 있으면 출석 도장이 찍혀요. 못 채우고 나가면 조퇴예요.`;
   }
-  if (st.stamps.includes(today)) $('introNote').textContent = '오늘 출석 도장은 이미 찍었어요 · 시제품';
+  function completeAttendance() {
+    if (st.stamps.includes(today)) return;
+    st.stamps.push(today); st.points += 5;
+    let msg = `등교 ${REQ_MIN}분 채움! 출석 도장 +5P`;
+    if (weekStamps().every((d) => st.stamps.includes(d))) { st.points += 30; msg = '주 개근상! 일주일 모두 출석 +30P'; }
+    const md = monthDays();
+    if (today === md[md.length - 1] && md.every((d) => st.stamps.includes(d))) { st.points += 150; st.coupons.push('prize-' + today.slice(0, 7)); msg = '월 개근상! 한 달 내내 출석 +150P와 상품 응모권'; }
+    save(); renderHeader(); toast(msg);
+    if (panelOpen && openKey === 'classroom') renderStamps();
+  }
+  $('introNote').textContent = st.stamps.includes(today) ? '오늘 출석 도장은 이미 찍었어요 · 시제품' : `등교하고 ${REQ_MIN}분을 채우면 출석, 못 채우면 조퇴예요 · 시제품`;
 
   function renderStamps() {
     const w = weekStamps();
-    $('stamps').innerHTML = w.map((d, i) => `<div class="stamp ${st.stamps.includes(d) ? 'on' : ''}" aria-label="${DAYS[i]}요일 ${st.stamps.includes(d) ? '출석' : '미출석'}">${st.stamps.includes(d) ? '출석' : DAYS[i]}</div>`).join('');
+    const LBL = { ok: '출석', early: '조퇴', absent: '결석', now: '등교 중', none: '', future: '' };
+    $('stamps').innerHTML = w.map((d, i) => { const k = dayStatus(d); return `<div class="stamp ${k === 'ok' ? 'on' : k}" aria-label="${DAYS[i]}요일 ${LBL[k] || '아직'}">${LBL[k] ? (k === 'ok' ? '출석' : `<span>${DAYS[i]}<br>${LBL[k]}</span>`) : DAYS[i]}</div>`; }).join('');
+    const md = monthDays().filter((d) => d <= today);
+    const ok = md.filter((d) => st.stamps.includes(d)).length, early = md.filter((d) => dayStatus(d) === 'early').length, absent = md.filter((d) => dayStatus(d) === 'absent').length;
+    const mins = Math.floor((st.secondsByDay[today] || 0) / 60);
+    $('attend').innerHTML = `<div class="att-bar"><i style="width:${Math.min(100, mins / REQ_MIN * 100)}%"></i></div><p class="muted">오늘 ${st.stamps.includes(today) ? '출석 완료' : `${Math.min(mins, REQ_MIN)}/${REQ_MIN}분`} · 이번 달 출석 ${ok}일 · 조퇴 ${early}일 · 결석 ${absent}일${firstDay() > monthDays()[0] ? ' (월 개근상은 다음 달 1일부터 도전할 수 있어요)' : early || absent ? ' (이번 달 개근상은 놓쳤어요)' : ' (월 개근상 도전 중)'}</p>`;
   }
   const dayIndex = Math.floor(Date.now() / 864e5);
   function renderQuiz() {
@@ -544,7 +644,7 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
   function renderLocker() {
     const lecs = allLectures().filter((l) => st.wish.includes(l.id));
     $('lockerWish').innerHTML = lecs.length ? lecs.map((l) => `<div>${esc(l.t)}</div>`).join('') : '아직 없어요.';
-    $('lockerCoupons').innerHTML = st.coupons.length ? st.coupons.map((id) => `<div>${esc((SHOP.find((s) => s.id === id) || {}).n || '')}</div>`).join('') : '아직 없어요.';
+    $('lockerCoupons').innerHTML = st.coupons.length ? st.coupons.map((id) => `<div>${esc((SHOP.find((s) => s.id === id) || {}).n || (String(id).startsWith('prize-') ? '월 개근상 상품 응모권 (' + String(id).slice(6) + ')' : ''))}</div>`).join('') : '아직 없어요.';
     const cl = clubsAll().filter((c) => st.clubs.includes(c.id));
     $('lockerClubs').innerHTML = cl.length ? cl.map((c) => `<div>${esc(c.n)}</div>`).join('') : '아직 없어요.';
   }
@@ -619,6 +719,7 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
     $('reportList').innerHTML = rows.length ? rows.sort((a, b) => b.n - a.n).map((r) => `<div class="list-row"><div><b>${esc(r.t)}</b><div class="muted">신고 ${r.n}건${r.n >= 3 ? ' · 자동 숨김' : ''}${r.tid ? ' · ' + esc(nameOf(r.tid)) : ' · 예시 강의'}</div></div>${r.tid ? `<button class="small danger" data-strike="${esc(r.tid)}">경고 주기</button>` : ''}</div>`).join('') : '신고가 없어요.';
     const ts = Object.keys(shared.teachers);
     $('teacherList').innerHTML = ts.length ? ts.map((tid) => { const m = modOf(tid); const t = shared.teachers[tid]; const holds = (t.lectures || []).filter((l) => l.review === 'hold'); return `<div class="list-row"><div><b>${esc(nameOf(tid))}</b> <span class="tag ${m.status === 'banned' || m.strikes >= 3 ? 'bad' : m.strikes ? 'hold' : 'live'}">${m.status === 'banned' || m.strikes >= 3 ? '퇴출' : '경고 ' + (m.strikes || 0) + '회'}</span><div class="muted">강의 ${(t.lectures || []).length}개${holds.length ? ' · 확인 대기 ' + holds.length + '개' : ''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">${holds.length ? `<button class="small" data-approve="${esc(tid)}">대기 강의 승인</button>` : ''}<button class="small" data-strike="${esc(tid)}">경고</button><button class="small danger" data-ban="${esc(tid)}">즉시 퇴출</button>${m.status === 'banned' || m.strikes ? `<button class="small" data-unban="${esc(tid)}">복구</button>` : ''}</div></div>`; }).join('') : '등록한 강사가 없어요.';
+    renderChatReports();
   }
   async function setMod(tid, next) {
     if (!db || !isAdmin) return;
@@ -690,13 +791,13 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
     if (r === 'classroom') { renderStamps(); renderQuiz(); }
     if (r === 'timetable') renderTT();
     if (r === 'clubs') renderClubs();
-    if (r === 'store') renderShop();
+    if (r === 'store') { renderShop(); renderLooks(); }
     if (r === 'board') renderPosts();
     if (r === 'locker') renderLocker();
     if (r === 'teacher') renderTeacher();
     if (r === 'admin') renderAdmin();
   }
-  function refreshOpen() { if (panelOpen && openKey && !['teacher'].includes(openKey)) renderRoom(openKey); }
+  function refreshOpen() { renderChat(); if (panelOpen && openKey && !['teacher'].includes(openKey)) renderRoom(openKey); }
   function closeRoom() { $('panel').hidden = true; panelOpen = false; openKey = null; }
   $('closePanel').addEventListener('click', closeRoom);
   $('panel').addEventListener('click', (e) => { if (e.target === $('panel')) closeRoom(); });
@@ -708,7 +809,8 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
     const cur = st.secondsByDay[today] || 0;
     if (cur >= 1800) return;
     st.secondsByDay[today] = cur + 5;
-    if ((cur + 5) % 60 === 0) { save(); renderHeader(); }
+    if (cur + 5 >= REQ_MIN * 60 && st.arrived.includes(today) && !st.stamps.includes(today)) completeAttendance();
+    if ((cur + 5) % 60 === 0) { save(); renderHeader(); if (panelOpen && openKey === 'classroom') renderStamps(); }
   }, 5000);
 
   // =====================================================================
@@ -733,6 +835,7 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
           // merge: union of stamps, max of points if remote newer
           const merged = Object.assign({}, DEFAULTS, remote);
           merged.stamps = Array.from(new Set((remote.stamps || []).concat(st.stamps)));
+          merged.arrived = Array.from(new Set((remote.arrived || remote.stamps || []).concat(st.arrived || [])));
           merged.wish = Array.from(new Set((remote.wish || []).concat(st.wish)));
           merged.clubs = Array.from(new Set((remote.clubs || []).concat(st.clubs)));
           merged.points = Math.max(Number(remote.points) || 0, st.points);
@@ -747,6 +850,7 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
       watch('teachers', (s) => { const o = {}; s.docs.forEach((d) => { if (d.exists) o[d.id] = d.data(); }); shared.teachers = o; resolveNames(Object.keys(o)).then(refreshOpen); refreshOpen(); });
       watch('moderation', (s) => { const o = {}; s.docs.forEach((d) => { if (d.exists) o[d.id] = d.data(); }); shared.moderation = o; refreshOpen(); });
       watch('reports', (s) => { const o = {}; s.docs.forEach((d) => { if (d.exists) o[d.id] = (d.data().targets || []); }); shared.reports = o; refreshOpen(); });
+      initChat();
       try { db.collection('posts').orderBy('at', 'desc').limit(30).onSnapshot((s) => { shared.posts = s.docs.filter((d) => d.exists).map((d) => Object.assign({ id: d.id }, d.data())); refreshOpen(); }, () => {}); } catch (e) {}
     }
     try { room = await window.claude.use('room'); } catch (e) { room = null; }
@@ -868,6 +972,7 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
     const armL = new THREE.Mesh(new THREE.BoxGeometry(.13, .62, .13), mat(color, .7)); armL.position.set(-.46, 1.05, 0); g.add(armL);
     const armR = armL.clone(); armR.position.x = .46; g.add(armR);
     g.userData.limbs = [legL, legR, armL, armR];
+    g.userData.parts = { body, hair: h, bag, hat: null };
     S.scene.add(g); return g;
   }
   function swing(g, moving, t) {
@@ -1104,8 +1209,9 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
     camera = new THREE.PerspectiveCamera(55, 1, .1, 400);
     worlds.campus = buildCampus();
     worlds.inside = buildInside();
+    buildOX(); placeStars();
     W = worlds.campus;
-    player = person(W, 0x1f3a32, 0x222222);
+    player = person(W, 0x1f3a32, 0x222222); dressUp(player, st.look);
     player.position.set(W.spawn.x, 0, W.spawn.z); player.rotation.y = W.spawn.ry;
     const me = labelSprite('나', '#f2c94c'); me.position.y = 2.65; player.add(me);
     clock = new THREE.Clock();
@@ -1192,6 +1298,7 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
       swing(p.g, p.moving, t + 1.3);
       if (p.bubble && Date.now() > p.bubbleUntil) { p.g.remove(p.bubble); p.bubble = null; }
     });
+    funTick(dt, t);
     if (player.userData.bubble && Date.now() > player.userData.bubbleUntil) { player.remove(player.userData.bubble); player.userData.bubble = null; }
     // ambient animation
     if (W.water) { W.jets.forEach((j, i) => { const ph = (t * .9 + i / 8) % 1; const a = i / 8 * Math.PI * 2; j.position.set(Math.cos(a) * ph * 2.4, 2.8 + Math.sin(ph * Math.PI) * 1.6, 20 + Math.sin(a) * ph * 2.4); }); }
@@ -1217,7 +1324,7 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
   const PEER_COLORS = [0x9b3d6e, 0x2f6f73, 0xc77d2e, 0x4a6fa5, 0x6b8e23, 0x8a4fb3];
   function sendPresence(force) {
     if (!room || !player) return;
-    const p = { a: area, x: Math.round(player.position.x * 10) / 10, z: Math.round(player.position.z * 10) / 10, r: Math.round(player.rotation.y * 100) / 100, m: player.userData.moving ? 1 : 0, uid: myId || null };
+    const p = { a: area, x: Math.round(player.position.x * 10) / 10, z: Math.round(player.position.z * 10) / 10, r: Math.round(player.rotation.y * 100) / 100, m: player.userData.moving ? 1 : 0, uid: myId || null, l: lookCode() };
     const k = JSON.stringify(p);
     if (!force && k === lastSent) return;
     lastSent = k;
@@ -1226,9 +1333,11 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
   function peerAvatar(S, peer) {
     const idx = Math.abs([...peer.peer].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)) % PEER_COLORS.length;
     const g = person(S, PEER_COLORS[idx], 0x2a2a2a);
+    const lk = parseLook(peer.presence && peer.presence.s && peer.presence.s.l);
+    if (lk && lk.join('') !== '0000') dressUp(g, lk);
     const id = peer.by || (peer.presence && peer.presence.s && peer.presence.s.uid) || null;
     const lbl = labelSprite(id ? (names[id] || '친구') : '친구'); lbl.position.y = 2.65; g.add(lbl);
-    const rec = { g, target: new THREE.Vector3(), ry: 0, moving: false, id, lbl, bubble: null, bubbleUntil: 0 };
+    const rec = { g, target: new THREE.Vector3(), ry: 0, moving: false, id, lbl, bubble: null, bubbleUntil: 0, l: (peer.presence && peer.presence.s && peer.presence.s.l) || '' };
     if (id && !names[id]) resolveNames([id]).then(() => { const n = labelSprite(names[id] || '친구'); n.position.y = 2.65; g.remove(rec.lbl); g.add(n); rec.lbl = n; });
     return rec;
   }
@@ -1244,6 +1353,7 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
       seen[s.a].add(p.peer);
       let rec = S.peers.get(p.peer);
       if (!rec) { rec = peerAvatar(S, p); rec.g.position.set(s.x, 0, s.z); S.peers.set(p.peer, rec); }
+      else if ((s.l || '') !== rec.l && parseLook(s.l)) { const pos = rec.g.position.clone(); S.scene.remove(rec.g); rec = peerAvatar(S, p); rec.g.position.copy(pos); S.peers.set(p.peer, rec); }
       rec.target.set(Math.max(-60, Math.min(60, s.x)), 0, Math.max(-60, Math.min(70, s.z))); rec.ry = Number(s.r) || 0; rec.moving = !!s.m;
     });
     ['campus', 'inside'].forEach((a) => { const S = worlds[a]; if (!S) return; S.peers.forEach((rec, key) => { if (!seen[a].has(key)) { S.scene.remove(rec.g); S.peers.delete(key); } }); });
@@ -1319,6 +1429,412 @@ table.tt { border-collapse: collapse; width: 100%; min-width: 660px; background:
     entering = { to: 36 };
     toast(msg);
   });
+
+  // =====================================================================
+  // Fun pack: Kakao-style safe chat, OX quiz show, treasure stars, avatar looks
+  // =====================================================================
+  // ---------- looks (avatar & uniform) ----------
+  const LOOKS = {
+    uni: [{ n: '초록 교복', c: 0x1f3a32, cost: 0 }, { n: '남색 교복', c: 0x23395d, cost: 20 }, { n: '자주 교복', c: 0x7a2a48, cost: 20 }, { n: '회색 후드', c: 0x6b6f76, cost: 30 }, { n: '하늘 체육복', c: 0x4f8fc9, cost: 30 }],
+    hair: [{ n: '검정 머리', c: 0x222222, cost: 0 }, { n: '갈색 머리', c: 0x6b4226, cost: 10 }, { n: '금발', c: 0xd9b25c, cost: 15 }, { n: '분홍 머리', c: 0xe58fb0, cost: 25 }, { n: '파랑 머리', c: 0x4a7fd6, cost: 25 }],
+    hat: [{ n: '모자 없음', cost: 0 }, { n: '야구모자', cost: 20 }, { n: '베레모', cost: 25 }, { n: '학사모', cost: 40 }, { n: '왕관', cost: 80 }],
+    bag: [{ n: '노랑 가방', c: 0xf2c94c, cost: 0 }, { n: '빨강 가방', c: 0xc0392b, cost: 10 }, { n: '민트 가방', c: 0x5fbfa3, cost: 10 }, { n: '보라 가방', c: 0x8a4fb3, cost: 15 }]
+  };
+  const LOOK_KEYS = ['uni', 'hair', 'hat', 'bag'];
+  if (!Array.isArray(st.look) || st.look.length !== 4) st.look = [0, 0, 0, 0];
+  if (!Array.isArray(st.owned)) st.owned = [];
+  const lookCode = () => st.look.join('');
+  const parseLook = (s) => (typeof s === 'string' && /^[0-4][0-4][0-4][0-3]$/.test(s) ? s.split('').map(Number) : null);
+  const owns = (k, i) => i === 0 || st.owned.includes(k + i);
+  function dressUp(g, look) {
+    const [u, h, hat, b] = look;
+    g.userData.parts.body.material = mat(LOOKS.uni[u].c, .7);
+    g.userData.limbs[2].material = g.userData.limbs[3].material = mat(LOOKS.uni[u].c, .7);
+    g.userData.parts.hair.material = mat(LOOKS.hair[h].c, .6);
+    g.userData.parts.bag.material = mat(LOOKS.bag[b].c, .6);
+    if (g.userData.parts.hat) { g.remove(g.userData.parts.hat); g.userData.parts.hat = null; }
+    if (!hat) return;
+    const hg = new THREE.Group(); hg.position.y = 2.02;
+    if (hat === 1) { const c = new THREE.Mesh(new THREE.SphereGeometry(.36, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xd64545, .6)); c.position.y = -.12; hg.add(c); const br = new THREE.Mesh(new THREE.BoxGeometry(.34, .04, .3), mat(0xd64545, .6)); br.position.set(0, -.12, .36); hg.add(br); }
+    if (hat === 2) { const c = new THREE.Mesh(new THREE.SphereGeometry(.38, 16, 8), mat(0x2b2b33, .8)); c.scale.set(1.05, .32, 1.05); c.position.set(.05, -.02, 0); hg.add(c); }
+    if (hat === 3) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .16, 16), mat(0x1d2420, .7)); c.position.y = -.06; hg.add(c); const top = new THREE.Mesh(new THREE.BoxGeometry(.78, .05, .78), mat(0x1d2420, .7)); top.position.y = .04; top.rotation.y = Math.PI / 4; hg.add(top); const tas = new THREE.Mesh(new THREE.BoxGeometry(.04, .28, .04), mat(0xf2c94c)); tas.position.set(.32, -.08, .1); hg.add(tas); }
+    if (hat === 4) { const gold = new THREE.MeshStandardMaterial({ color: 0xf2c94c, metalness: .7, roughness: .3, emissive: 0x553300, emissiveIntensity: .3 }); const c = new THREE.Mesh(new THREE.CylinderGeometry(.3, .27, .2, 16, 1, true), gold); c.position.y = -.02; hg.add(c); for (let i = 0; i < 5; i++) { const sp = new THREE.Mesh(new THREE.ConeGeometry(.06, .16, 6), gold); const a = i / 5 * Math.PI * 2; sp.position.set(Math.cos(a) * .28, .14, Math.sin(a) * .28); hg.add(sp); } }
+    g.add(hg); g.userData.parts.hat = hg;
+  }
+  function applyMyLook() { if (player) dressUp(player, st.look); sendPresence(true); }
+  function renderLooks() {
+    const box = $('looks'); if (!box) return;
+    box.innerHTML = LOOK_KEYS.map((k, ki) => `<div class="look-row"><b>${{ uni: '교복', hair: '머리', hat: '모자', bag: '가방' }[k]}</b><div class="look-opts">${LOOKS[k].map((o, i) => {
+      const on = st.look[ki] === i, have = owns(k, i);
+      const sw = o.c != null ? `<span class="sw" style="background:#${o.c.toString(16).padStart(6, '0')}"></span>` : '';
+      return `<button class="look${on ? ' on' : ''}" data-look="${k}:${i}" ${!have && st.points < o.cost ? 'disabled' : ''}>${sw}${esc(o.n)}<small>${on ? '착용 중' : have ? '입기' : o.cost + 'P'}</small></button>`;
+    }).join('')}</div></div>`).join('') + `<p class="muted">내 포인트: ${st.points}P · 다른 학생에게도 내 모습이 그대로 보여요.</p>`;
+  }
+  function pickLook(k, i) {
+    const ki = LOOK_KEYS.indexOf(k), o = LOOKS[k] && LOOKS[k][i];
+    if (ki < 0 || !o) return;
+    if (!owns(k, i)) {
+      if (st.points < o.cost) { toast('포인트가 부족해요.'); return; }
+      st.points -= o.cost; st.owned.push(k + i); toast(o.n + ' 샀어요! -' + o.cost + 'P');
+    } else toast(o.n + ' 입었어요.');
+    st.look[ki] = i; save(); applyMyLook(); renderLooks(); renderShop(); renderHeader();
+  }
+
+  // ---------- treasure stars (same spots for everyone, new every day) ----------
+  const STAR_TOTAL = 6;
+  if (!st.stars || st.stars.day !== today) st.stars = { day: today, got: [] };
+  function seeded(seedStr) { let h = 1779033703; for (let i = 0; i < seedStr.length; i++) { h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+  function freeAt(S, x, z) { const b = S.bounds; if (x < b.minX + 2 || x > b.maxX - 2 || z < b.minZ + 2 || z > b.maxZ - 2) return false; return !S.colliders.some((c) => x > c.minX - .6 && x < c.maxX + .6 && z > c.minZ - .6 && z < c.maxZ + .6); }
+  const starMat = () => new THREE.MeshStandardMaterial({ color: 0xffd24a, emissive: 0xffa800, emissiveIntensity: .55, metalness: .35, roughness: .35 });
+  function placeStars() {
+    if (!st.stars || st.stars.day !== today) st.stars = { day: today, got: [] };
+    const rnd = seeded('stars-' + today);
+    const put = (S, idx, xr, zr) => {
+      for (let tries = 0; tries < 200; tries++) {
+        const x = xr[0] + rnd() * (xr[1] - xr[0]), z = zr[0] + rnd() * (zr[1] - zr[0]);
+        if (!freeAt(S, x, z)) continue;
+        const m = new THREE.Mesh(new THREE.OctahedronGeometry(.42, 0), starMat()); m.position.set(x, 1.1, z); m.castShadow = true;
+        const halo = new THREE.Mesh(new THREE.RingGeometry(.5, .75, 24), new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: .45, side: THREE.DoubleSide })); halo.rotation.x = -Math.PI / 2; halo.position.set(x, .06, z);
+        S.scene.add(m); S.scene.add(halo);
+        (S.stars = S.stars || []).push({ idx, m, halo, x, z });
+        if (st.stars.got.includes(idx)) { m.visible = false; halo.visible = false; }
+        return;
+      }
+    };
+    for (let i = 0; i < STAR_TOTAL - 1; i++) put(worlds.campus, i, [-52, 52], [-46, 62]);
+    put(worlds.inside, STAR_TOTAL - 1, [-12, 12], [-7.5, 10]);
+  }
+  function grabStar(s) {
+    if (st.stars.day !== today) st.stars = { day: today, got: [] };
+    s.m.visible = false; s.halo.visible = false;
+    st.stars.got.push(s.idx); st.points += 3;
+    let msg = `별을 찾았어요! +3P (오늘 ${st.stars.got.length}/${STAR_TOTAL})`;
+    if (st.stars.got.length === STAR_TOTAL) { st.points += 10; msg = `오늘 별을 다 모았어요! 보너스 +10P`; }
+    save(); renderHeader(); toast(msg); showBubble(player, '별 찾았다!');
+  }
+
+  // ---------- OX quiz show on the field (clock-synced, no server needed) ----------
+  const OX_Q = [
+    { q: 'ChatGPT는 항상 최신 뉴스를 정확히 알고 있다', a: false },
+    { q: '프롬프트에 원하는 형식을 적으면 답이 더 좋아진다', a: true },
+    { q: 'AI가 만든 그림도 저작권 문제를 확인해야 한다', a: true },
+    { q: '회사 비밀 자료는 AI에 그대로 붙여 넣어도 안전하다', a: false },
+    { q: 'AI 답변은 틀린 내용을 그럴듯하게 말할 수 있다', a: true },
+    { q: '이미지 생성 AI는 글자를 항상 완벽하게 그린다', a: false },
+    { q: '엑셀 수식도 AI에게 물어서 만들 수 있다', a: true },
+    { q: 'AI에게 예시를 보여주면 원하는 결과에 더 가까워진다', a: true },
+    { q: 'AI로 만든 영상은 무조건 수익이 난다', a: false },
+    { q: '긴 문서는 AI로 요약할 수 있다', a: true },
+    { q: '같은 질문을 하면 AI는 언제나 똑같은 답을 한다', a: false },
+    { q: '개인정보는 지우고 AI에 물어보는 게 좋다', a: true }
+  ];
+  const OX_ROUND = 90, OX_ASK = 20, OX_SHOW = 7;
+  const OX_ZONE = { o: { x: -8, z: 2 }, x: { x: 8, z: 2 }, r: 4.6 };
+  if (!st.ox || typeof st.ox !== 'object') st.ox = { last: -1, wins: 0 };
+  let oxTex = null, oxCanvas = null, oxDrawn = '', oxMarks = null;
+  function buildOX() {
+    const S = worlds.campus;
+    const ringM = new THREE.MeshStandardMaterial({ color: 0x3d7bd9, roughness: .6 });
+    const xM = new THREE.MeshStandardMaterial({ color: 0xd64545, roughness: .6 });
+    const zoneO = new THREE.Mesh(new THREE.CircleGeometry(OX_ZONE.r, 40), new THREE.MeshStandardMaterial({ color: 0xdfe9fb, roughness: 1, transparent: true, opacity: .85 }));
+    zoneO.rotation.x = -Math.PI / 2; zoneO.position.set(OX_ZONE.o.x, .05, OX_ZONE.o.z); zoneO.receiveShadow = true; S.scene.add(zoneO);
+    const zoneX = new THREE.Mesh(new THREE.CircleGeometry(OX_ZONE.r, 40), new THREE.MeshStandardMaterial({ color: 0xfbe0e0, roughness: 1, transparent: true, opacity: .85 }));
+    zoneX.rotation.x = -Math.PI / 2; zoneX.position.set(OX_ZONE.x.x, .05, OX_ZONE.x.z); zoneX.receiveShadow = true; S.scene.add(zoneX);
+    const o = new THREE.Mesh(new THREE.RingGeometry(2, 3, 40), ringM); o.rotation.x = -Math.PI / 2; o.position.set(OX_ZONE.o.x, .07, OX_ZONE.o.z); S.scene.add(o);
+    [Math.PI / 4, -Math.PI / 4].forEach((r) => { const b = new THREE.Mesh(new THREE.BoxGeometry(6, .04, 1), xM); b.rotation.y = r; b.position.set(OX_ZONE.x.x, .07, OX_ZONE.x.z); S.scene.add(b); });
+    // quiz board on the field
+    oxCanvas = document.createElement('canvas'); oxCanvas.width = 1024; oxCanvas.height = 400;
+    oxTex = new THREE.CanvasTexture(oxCanvas); oxTex.encoding = THREE.sRGBEncoding; oxTex.anisotropy = 4;
+    box(S, .3, 6.6, .3, 0x5a4636, -5.2, 3.3, -6.2, false); box(S, .3, 6.6, .3, 0x5a4636, 5.2, 3.3, -6.2, false);
+    S.colliders.push({ minX: -5.6, maxX: -4.8, minZ: -6.6, maxZ: -5.8 }, { minX: 4.8, maxX: 5.6, minZ: -6.6, maxZ: -5.8 });
+    box(S, 10.4, 4.2, .25, 0x2a2016, 0, 4.7, -6.35, false);
+    plane(S, 10, 3.9, oxTex, 0, 4.7, -6.2);
+    oxMarks = { o };
+    drawOX(['OX 퀴즈쇼', '준비 중', '']);
+  }
+  function drawOX(lines) {
+    const k = lines.join('|'); if (k === oxDrawn || !oxCanvas) return; oxDrawn = k;
+    const g = oxCanvas.getContext('2d');
+    g.fillStyle = '#163a2e'; g.fillRect(0, 0, 1024, 400);
+    g.strokeStyle = '#f2c94c'; g.lineWidth = 10; g.strokeRect(14, 14, 996, 372);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#f2c94c'; g.font = '64px "Black Han Sans", "Noto Sans KR", sans-serif'; g.fillText(lines[0], 512, 90, 960);
+    g.fillStyle = '#ffffff'; g.font = '700 46px "Noto Sans KR", sans-serif'; g.fillText(lines[1], 512, 210, 960);
+    g.fillStyle = '#c9d8c9'; g.font = '500 38px "Noto Sans KR", sans-serif'; g.fillText(lines[2], 512, 310, 960);
+    oxTex.needsUpdate = true;
+  }
+  function zoneOf(x, z) {
+    if (Math.hypot(x - OX_ZONE.o.x, z - OX_ZONE.o.z) < OX_ZONE.r) return 'o';
+    if (Math.hypot(x - OX_ZONE.x.x, z - OX_ZONE.x.z) < OX_ZONE.r) return 'x';
+    return null;
+  }
+  function oxState() {
+    const now = Date.now() / 1000, round = Math.floor(now / OX_ROUND), into = now - round * OX_ROUND;
+    const q = OX_Q[round % OX_Q.length];
+    if (into < OX_ASK) return { phase: 'ask', round, q, left: Math.ceil(OX_ASK - into) };
+    if (into < OX_ASK + OX_SHOW) return { phase: 'show', round, q };
+    return { phase: 'wait', round, q, left: Math.ceil(OX_ROUND - into) };
+  }
+  const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  let oxLastPhase = '';
+  function oxTick() {
+    const s = oxState();
+    const bar = $('oxBar');
+    const showBar = inSchool && area === 'campus' && !panelOpen;
+    if (s.phase === 'ask') {
+      drawOX(['OX 퀴즈쇼  ' + s.left + '초', s.q.q, '정답이라 생각하는 O 또는 X 구역에 서 있으세요']);
+      $('oxText').textContent = `Q. ${s.q.q}`; $('oxTime').textContent = s.left + '초';
+    } else if (s.phase === 'show') {
+      drawOX(['정답은 ' + (s.q.a ? 'O' : 'X') + ' !', s.q.q, '맞힌 학생 +5P']);
+      $('oxText').textContent = `정답은 ${s.q.a ? 'O' : 'X'}! ${s.q.q}`; $('oxTime').textContent = '';
+      if (oxLastPhase === 'ask' && st.ox.last !== s.round && area === 'campus' && inSchool) {
+        const z = zoneOf(player.position.x, player.position.z);
+        if (z) {
+          st.ox.last = s.round;
+          if ((z === 'o') === s.q.a) { st.ox.wins = (st.ox.wins || 0) + 1; st.points += 5; save(); renderHeader(); toast(`OX 정답! +5P (누적 ${st.ox.wins}승)`); showBubble(player, '맞았다!'); }
+          else { save(); toast(`아쉬워요! 정답은 ${s.q.a ? 'O' : 'X'}였어요.`); }
+        }
+      }
+    } else {
+      drawOX(['OX 퀴즈쇼', '다음 문제까지 ' + mmss(s.left), '운동장 O·X 구역에서 같이 풀어요']);
+      $('oxText').textContent = '다음 OX 퀴즈까지'; $('oxTime').textContent = mmss(s.left);
+    }
+    oxLastPhase = s.phase;
+    bar.hidden = !showBar;
+    bar.classList.toggle('live', s.phase !== 'wait');
+    if (oxMarks) { const pulse = s.phase === 'show' ? 1 + Math.sin(Date.now() / 120) * .08 : 1; oxMarks.o.scale.setScalar(s.phase === 'show' && s.q.a ? pulse : 1); }
+  }
+  $('oxGo').addEventListener('click', () => {
+    if (!player || area !== 'campus') return;
+    player.position.set(0, 0, 8); player.rotation.y = Math.PI; sendPresence(true);
+    toast('운동장에 왔어요. 왼쪽이 O, 오른쪽이 X 구역이에요.');
+  });
+
+  function funTick(dt, t) {
+    if (W.stars) W.stars.forEach((s) => {
+      if (!s.m.visible) return;
+      s.m.rotation.y += dt * 2; s.m.position.y = 1.1 + Math.sin(t * 2 + s.idx) * .18;
+      if (inSchool && !entering && Math.hypot(s.x - player.position.x, s.z - player.position.z) < 1.4) grabStar(s);
+    });
+    if (Math.floor(t * 4) !== funTick.q) { funTick.q = Math.floor(t * 4); oxTick(); }
+  }
+
+  // ---------- Kakao-style chat (safe by design) ----------
+  // Storage: chat/<uid> = { msgs: [{ r, t, at }] (last 40), pals: [uid] }. Everyone reads; each writes only their own doc.
+  const CHAT_MAX = 40, CHAT_LEN = 120;
+  const PROFANITY = ['씨발', '시발', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅂㅅ', '좆', '존나', '개새', '새끼', '미친놈', '미친년', '꺼져', '닥쳐', '죽어', '섹', '야동', '변태', '몸매', 'ㅗ'];
+  const CHAT_BLOCK = [
+    { r: /(https?:\/\/|www\.|\.com\b|\.kr\b|\.net\b|\.io\b|bit\.ly|open\.kakao)/i, m: '링크는 보낼 수 없어요.' },
+    { r: /\d[\d\s\-.]{6,}\d/, m: '전화번호처럼 긴 숫자는 보낼 수 없어요.' },
+    { r: /(카톡|카카오|라인|인스타|insta|디엠|dm|텔레|틱톡|페북|스냅).{0,6}(아이디|id|주소|알려|추가|줘|해)/i, m: '다른 앱 연락처를 주고받을 수 없어요. 대화는 학교 안에서만 해요.' },
+    { r: /(만나|만날래|오프라인|직접\s*보|우리\s*집|너네\s*집|어디\s*살|주소\s*알려|몇\s*살|나이\s*알려|사진\s*(보내|줘)|얼굴\s*(보여|사진))/, m: '만남·나이·사진·사는 곳을 묻는 말은 보낼 수 없어요.' },
+    { r: /(용돈|돈\s*(줄|보내|빌려)|기프티콘\s*줄|입금|송금|계좌)/, m: '돈이나 선물을 주고받는 말은 보낼 수 없어요.' }
+  ];
+  function screenChat(text) {
+    const s = text.replace(/\s+/g, ' ').trim();
+    if (!s) return { ok: false, m: '' };
+    if (s.length > CHAT_LEN) return { ok: false, m: CHAT_LEN + '자까지 보낼 수 있어요.' };
+    const flat = s.replace(/[\s.\-_*~!?]/g, '');
+    if (PROFANITY.some((w) => flat.includes(w))) return { ok: false, m: '욕설이나 불쾌한 표현은 보낼 수 없어요.' };
+    const base = screen(s); if (base.level !== 'ok') return { ok: false, m: base.msg || '보낼 수 없는 내용이 있어요.' };
+    const hit = CHAT_BLOCK.find((b) => b.r.test(s)); if (hit) return { ok: false, m: hit.m };
+    return { ok: true, s };
+  }
+  const chatDocs = {};
+  let myChat = { msgs: [], pals: [] }, chatOpen = false, chatRoom = null, chatLoadedAt = Date.now(), chatNames = {};
+  if (!st.chatSeen || typeof st.chatSeen !== 'object') st.chatSeen = {};
+  if (!Array.isArray(st.chatStrikes)) st.chatStrikes = [];
+  const now0 = Date.now();
+  const SAMPLE_CHAT = [
+    { u: 'ex1', n: '민지 (예시)', r: 'lobby', t: '안녕하세요! 오늘 처음 등교했어요 😊', at: now0 - 1000 * 60 * 42 },
+    { u: 'ex2', n: '준호 (예시)', r: 'lobby', t: '운동장 OX 퀴즈 3연승 했어요 ㅎㅎ', at: now0 - 1000 * 60 * 31 },
+    { u: 'ex3', n: '김OO 강사 (예시)', r: 'lobby', t: '목요일 밤 9시 무료 특강에서 만나요. 질문은 여기 남겨 주세요!', at: now0 - 1000 * 60 * 18 },
+    { u: 'ex1', n: '민지 (예시)', r: 'lobby', t: '본관 교실 사물함 옆에 별 있어요!', at: now0 - 1000 * 60 * 6 },
+    { u: 'ex3', n: '김OO 강사 (예시)', r: 'club:c1', t: '이번 주 모임 출석하면 커피 쿠폰 드려요 ☕', at: now0 - 1000 * 60 * 50 },
+    { u: 'ex2', n: '준호 (예시)', r: 'club:c2', t: '미드저니로 만든 굿즈 시안 공유해요', at: now0 - 1000 * 60 * 25 }
+  ];
+  const isBanned = (uid) => { const m = modOf(uid); return m.status === 'banned' || m.strikes >= 3; };
+  const dmId = (a, b) => 'dm:' + [a, b].sort().join('~');
+  const nameFor = (uid) => (uid === myId ? '나' : chatNames[uid] || names[uid] || '학생');
+  async function loadChatNames(ids) {
+    const need = ids.filter((id) => id && !chatNames[id] && !/^ex\d/.test(id));
+    if (!user || !need.length) return;
+    try { const ps = await user.profiles(need); need.forEach((id) => { chatNames[id] = (ps[id] && ps[id].name) || '학생'; }); renderChat(); } catch (e) {}
+  }
+  function myRooms() {
+    const rooms = [{ id: 'lobby', n: '전교 수다방', sub: '학교에 온 모두', ic: '🏫' }];
+    clubsAll().filter((c) => st.clubs.includes(c.id)).forEach((c) => rooms.push({ id: 'club:' + c.id, n: c.n, sub: '동아리 단체방', ic: '🎒' }));
+    if (myId) (myChat.pals || []).forEach((p) => { const d = chatDocs[p]; if (d && (d.pals || []).includes(myId) && !isBanned(p)) rooms.push({ id: dmId(myId, p), n: nameFor(p), sub: '짝꿍 1:1', ic: '🤝', pal: p }); });
+    return rooms;
+  }
+  function roomMsgs(roomId) {
+    const out = [];
+    const docs = Object.assign({}, chatDocs); if (myId) docs[myId] = myChat;
+    const dmPair = roomId.startsWith('dm:') ? roomId.slice(3).split('~') : null;
+    Object.keys(docs).forEach((uid) => {
+      if (dmPair && !dmPair.includes(uid)) return;
+      (docs[uid].msgs || []).forEach((m) => { if (m && m.r === roomId && typeof m.t === 'string' && typeof m.at === 'number') out.push({ u: uid, t: m.t.slice(0, CHAT_LEN), at: m.at }); });
+    });
+    if (!myId) myChat.msgs.forEach((m) => { if (m.r === roomId) out.push({ u: 'me', t: m.t, at: m.at }); });
+    if (!dmPair) SAMPLE_CHAT.forEach((m) => { if (m.r === roomId) out.push(m); });
+    return out.sort((a, b) => a.at - b.at).slice(-80);
+  }
+  const msgKey = (m) => 'msg:' + m.u + ':' + m.at;
+  function unreadCount() {
+    let n = 0;
+    myRooms().forEach((r) => { const seen = st.chatSeen[r.id] || chatLoadedAt - 1000 * 60 * 60; roomMsgs(r.id).forEach((m) => { if (m.u !== myId && m.u !== 'me' && m.at > seen) n++; }); });
+    return n;
+  }
+  function pendingPals() {
+    if (!myId) return [];
+    return Object.keys(chatDocs).filter((uid) => uid !== myId && (chatDocs[uid].pals || []).includes(myId) && !(myChat.pals || []).includes(uid) && !(st.palIgnore || []).includes(uid) && !isBanned(uid));
+  }
+  const hhmm = (at) => { const d = new Date(at); const h = d.getHours(); return (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const avColor = (uid) => ['#f3a683', '#78c2ad', '#a29bfe', '#fab1a0', '#74b9ff', '#ffeaa7', '#81ecec'][Math.abs([...String(uid)].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)) % 7];
+  function renderChat() {
+    const badge = $('chatBadge'), n = unreadCount();
+    badge.textContent = n > 99 ? '99+' : n; badge.hidden = !n || chatOpen;
+    if (!chatOpen) return;
+    const body = $('chatBody');
+    if (!chatRoom) {
+      $('chatTitle').textContent = '채팅'; $('chatBack').hidden = true; $('chatCompose').hidden = true;
+      const pend = pendingPals();
+      loadChatNames(pend);
+      const rows = myRooms().map((r) => {
+        const ms = roomMsgs(r.id), last = ms[ms.length - 1];
+        const seen = st.chatSeen[r.id] || chatLoadedAt - 1000 * 60 * 60;
+        const un = ms.filter((m) => m.u !== myId && m.u !== 'me' && m.at > seen).length;
+        return `<button class="k-room" data-room="${esc(r.id)}"><span class="k-av" style="background:${r.pal ? avColor(r.pal) : '#e9eef3'}">${r.ic}</span><span class="k-mid"><b>${esc(r.n)}</b><span>${last ? esc(last.t) : esc(r.sub)}</span></span><span class="k-meta">${last ? hhmm(last.at) : ''}${un ? `<i>${un}</i>` : ''}</span></button>`;
+      }).join('');
+      body.className = 'k-list';
+      body.innerHTML = (pend.length ? `<div class="k-sec">짝꿍 신청</div>` + pend.map((uid) => `<div class="k-req"><span class="k-av" style="background:${avColor(uid)}">${esc(nameFor(uid).slice(0, 1))}</span><b>${esc(nameFor(uid))}</b><span class="k-req-btns"><button data-palok="${esc(uid)}">수락</button><button data-palno="${esc(uid)}">거절</button></span></div>`).join('') : '')
+        + `<div class="k-sec">채팅방</div>` + rows
+        + `<p class="k-note">🔒 안전 대화방이에요. 모르는 사람과 1:1 대화는 안 되고, 서로 짝꿍 신청을 수락해야 1:1 방이 열려요. 연락처·링크·사진·욕설·만남 요청은 자동으로 막혀요.${myId ? '' : ' 지금은 미리보기라 대화가 저장되지 않아요.'}</p>`;
+      return;
+    }
+    const r = myRooms().find((x) => x.id === chatRoom) || { id: chatRoom, n: '채팅방' };
+    $('chatTitle').textContent = r.n; $('chatBack').hidden = false; $('chatCompose').hidden = false;
+    const ms = roomMsgs(chatRoom);
+    loadChatNames([...new Set(ms.map((m) => m.u))]);
+    const stick = body.scrollHeight - body.scrollTop - body.clientHeight < 60 || body.className !== 'k-room-view';
+    body.className = 'k-room-view';
+    let prev = null;
+    body.innerHTML = `<div class="k-safe">🔒 연락처·링크·사진·욕설·만남 요청은 자동으로 막혀요. 이상한 말은 눌러서 신고하세요.</div>` + ms.map((m) => {
+      const mine = m.u === myId || m.u === 'me';
+      const hidden = !mine && (reportCount(msgKey(m)) >= 2 || isBanned(m.u));
+      const text = hidden ? (isBanned(m.u) ? '운영 규칙 위반으로 가려진 메시지예요.' : '신고가 모여 가려진 메시지예요.') : m.t;
+      const cont = prev && prev.u === m.u && m.at - prev.at < 1000 * 60 * 3; prev = m;
+      if (mine) return `<div class="k-msg me"><span class="k-time">${hhmm(m.at)}</span><span class="k-bub">${esc(text)}</span></div>`;
+      const nm = m.n || nameFor(m.u);
+      const ex = /^ex\d/.test(m.u);
+      return `<div class="k-msg${cont ? ' cont' : ''}">${cont ? '<span class="k-av sm ghost"></span>' : `<button class="k-av sm" style="background:${avColor(m.u)}" ${ex ? 'disabled' : `data-who="${esc(m.u)}"`} aria-label="${esc(nm)}">${esc(nm.slice(0, 1))}</button>`}<span class="k-col">${cont ? '' : `<span class="k-name">${esc(nm)}</span>`}<span class="k-line"><span class="k-bub${hidden ? ' hid' : ''}">${esc(text)}</span><span class="k-time">${hhmm(m.at)}${!hidden && !ex ? ` <button class="k-rep" data-repmsg="${esc(m.u)}|${m.at}">신고</button>` : ''}</span></span></span></div>`;
+    }).join('');
+    if (stick) body.scrollTop = body.scrollHeight;
+    st.chatSeen[chatRoom] = Date.now(); saveSoon();
+  }
+  let saveT = 0; function saveSoon() { clearTimeout(saveT); saveT = setTimeout(save, 1500); }
+  function openChat(roomId) {
+    chatOpen = true; $('chat').hidden = false; chatRoom = roomId || null; renderChat();
+    if (chatRoom) setTimeout(() => $('chatInput').focus(), 50);
+  }
+  function closeChat() { chatOpen = false; $('chat').hidden = true; chatRoom = null; renderChat(); }
+  let chatWriting = false, chatWriteAgain = false;
+  function writeMyChat() {
+    if (!db || !myId) return;
+    if (chatWriting) { chatWriteAgain = true; return; }
+    chatWriting = true;
+    db.doc('chat/' + myId).set({ msgs: myChat.msgs.slice(-CHAT_MAX), pals: (myChat.pals || []).slice(0, 50) }).catch(() => toast('대화를 저장하지 못했어요.')).finally(() => { chatWriting = false; if (chatWriteAgain) { chatWriteAgain = false; writeMyChat(); } });
+  }
+  let lastChat = 0;
+  function sendChat() {
+    const inp = $('chatInput');
+    if (!chatRoom) return;
+    if (myId && isBanned(myId)) { toast('운영 규칙 위반으로 대화가 막힌 계정이에요.'); return; }
+    if ((st.chatMuteUntil || 0) > Date.now()) { toast('막힌 말을 여러 번 보내서 ' + Math.ceil((st.chatMuteUntil - Date.now()) / 60000) + '분 동안 대화가 쉬어요.'); return; }
+    if (Date.now() - lastChat < 1500) { toast('조금 천천히 보내 주세요.'); return; }
+    const r = screenChat(inp.value);
+    if (!r.ok) {
+      if (!r.m) return;
+      st.chatStrikes = st.chatStrikes.filter((t) => Date.now() - t < 1000 * 60 * 10).concat(Date.now());
+      if (st.chatStrikes.length >= 3) { st.chatMuteUntil = Date.now() + 1000 * 60 * 5; st.chatStrikes = []; toast('막힌 말을 3번 보내서 5분 동안 대화가 쉬어요.'); }
+      else toast(r.m);
+      save(); return;
+    }
+    lastChat = Date.now();
+    myChat.msgs = myChat.msgs.concat({ r: chatRoom, t: r.s, at: Date.now() }).slice(-CHAT_MAX);
+    inp.value = '';
+    writeMyChat(); renderChat();
+    if (chatRoom === 'lobby' && player) showBubble(player, r.s.length > 14 ? r.s.slice(0, 13) + '…' : r.s);
+  }
+  function setPal(uid, on) {
+    if (!myId || !uid || uid === myId) return;
+    const pals = new Set(myChat.pals || []);
+    if (on) pals.add(uid); else pals.delete(uid);
+    myChat.pals = [...pals]; writeMyChat(); renderChat();
+  }
+  function onChatSnapshot(s) {
+    const fresh = [];
+    s.docs.forEach((d) => {
+      if (!d.exists) return;
+      const v = d.data() || {};
+      const doc = { msgs: Array.isArray(v.msgs) ? v.msgs.slice(-CHAT_MAX) : [], pals: Array.isArray(v.pals) ? v.pals.filter((x) => typeof x === 'string') : [] };
+      if (d.id === myId) { if (!chatWriting) myChat = doc; return; }
+      const old = chatDocs[d.id];
+      doc.msgs.forEach((m) => { if (m && m.r === 'lobby' && m.at > chatLoadedAt && (!old || !old.msgs.some((o) => o.at === m.at))) fresh.push({ u: d.id, t: String(m.t || '') }); });
+      chatDocs[d.id] = doc;
+    });
+    loadChatNames(Object.keys(chatDocs));
+    fresh.forEach((f) => {
+      if (isBanned(f.u)) return;
+      ['campus', 'inside'].forEach((a) => { const S = worlds[a]; if (!S) return; S.peers.forEach((rec) => { if (rec.id === f.u) showBubble(rec, f.t.length > 14 ? f.t.slice(0, 13) + '…' : f.t); }); });
+    });
+    renderChat();
+  }
+  function initChat() {
+    if (!db) return;
+    try { db.collection('chat').onSnapshot(onChatSnapshot, () => {}); } catch (e) {}
+  }
+  $('chatBtn').addEventListener('click', () => (chatOpen ? closeChat() : openChat()));
+  $('chatClose').addEventListener('click', closeChat);
+  $('chatBack').addEventListener('click', () => { chatRoom = null; renderChat(); });
+  $('chatCompose').addEventListener('submit', (e) => { e.preventDefault(); sendChat(); });
+  $('chatBody').addEventListener('click', async (e) => {
+    const el = (sel) => e.target.closest(sel);
+    let x;
+    if ((x = el('[data-room]'))) { chatRoom = x.dataset.room; renderChat(); setTimeout(() => $('chatInput').focus(), 50); return; }
+    if ((x = el('[data-palok]'))) { setPal(x.dataset.palok, true); toast('짝꿍이 됐어요! 1:1 방이 열렸어요.'); return; }
+    if ((x = el('[data-palno]'))) { st.palIgnore = (st.palIgnore || []).concat(x.dataset.palno); save(); renderChat(); return; }
+    if ((x = el('[data-who]'))) {
+      const uid = x.dataset.who; if (!myId) { toast('로그인하면 짝꿍 신청을 할 수 있어요.'); return; }
+      if ((myChat.pals || []).includes(uid)) { const d = chatDocs[uid]; if (d && (d.pals || []).includes(myId)) { chatRoom = dmId(myId, uid); renderChat(); } else toast(nameFor(uid) + '님이 수락하면 1:1 방이 열려요.'); return; }
+      setPal(uid, true); toast(nameFor(uid) + '님에게 짝꿍 신청을 보냈어요. 상대가 수락하면 1:1 방이 열려요.'); return;
+    }
+    if ((x = el('[data-repmsg]'))) {
+      const [u, at] = x.dataset.repmsg.split('|');
+      await reportTarget('msg:' + u + ':' + at, '메시지를 신고했어요. 서로 다른 학생 2명이 신고하면 바로 가려져요.');
+      renderChat();
+    }
+  });
+  async function reportTarget(id, okMsg) {
+    if (!db || !myId) { toast('신고가 접수됐어요. (미리보기에서는 저장되지 않아요)'); return; }
+    const mine = Array.isArray(shared.reports[myId]) ? shared.reports[myId].slice() : [];
+    if (mine.includes(id)) { toast('이미 신고했어요.'); return; }
+    mine.push(id);
+    try { await db.doc('reports/' + myId).set({ targets: mine.slice(-200) }); shared.reports[myId] = mine; toast(okMsg); } catch (e) { toast('신고를 보내지 못했어요.'); }
+  }
+  function renderChatReports() {
+    const box = $('chatReportList'); if (!box) return;
+    const seen = new Set(), rows = [];
+    Object.values(shared.reports).forEach((list) => (list || []).forEach((id) => {
+      if (typeof id !== 'string' || !id.startsWith('msg:') || seen.has(id)) return; seen.add(id);
+      const [, u, at] = id.split(':'); const d = chatDocs[u]; const m = d && (d.msgs || []).find((x) => String(x.at) === at);
+      rows.push({ id, u, t: m ? m.t : '(지워진 메시지)', n: reportCount(id) });
+    }));
+    box.innerHTML = rows.length ? rows.sort((a, b) => b.n - a.n).map((r) => `<div class="list-row"><div><b>${esc(r.t)}</b><div class="muted">${esc(nameFor(r.u))} · 신고 ${r.n}건${r.n >= 2 ? ' · 자동 가림' : ''}${isBanned(r.u) ? ' · 퇴출됨' : ''}</div></div><div style="display:flex;gap:6px"><button class="small" data-strike="${esc(r.u)}">경고</button><button class="small danger" data-ban="${esc(r.u)}">퇴출</button></div></div>`).join('') : '신고된 대화가 없어요.';
+  }
+  document.addEventListener('click', (e) => { const x = e.target.closest('[data-look]'); if (x) { const [k, i] = x.dataset.look.split(':'); pickLook(k, Number(i)); } });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && chatOpen) closeChat(); });
+  renderChat();
 
   renderHeader();
   initCaps();
